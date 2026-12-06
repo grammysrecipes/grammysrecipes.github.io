@@ -18,18 +18,6 @@ alter table public.recipes enable row level security;
 drop policy if exists "Anyone can read recipes" on public.recipes;
 -- (Read rules live in t8b_hardening.sql: visitors see only non-deleted recipes.)
 
-drop policy if exists "Family can add recipes" on public.recipes;
-create policy "Family can add recipes" on public.recipes
-  for insert to authenticated with check (true);
-
-drop policy if exists "Family can edit recipes" on public.recipes;
-create policy "Family can edit recipes" on public.recipes
-  for update to authenticated using (true) with check (true);
-
-drop policy if exists "Family can delete recipes" on public.recipes;
-create policy "Family can delete recipes" on public.recipes
-  for delete to authenticated using (true);
-
 create or replace function public.touch_updated_at() returns trigger
 language plpgsql set search_path = '' as $$
 begin new.updated_at = now(); return new; end $$;
@@ -43,16 +31,5 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('photos', 'photos', true, 5242880, array['image/jpeg','image/png','image/webp'])
 on conflict (id) do nothing;
 
-drop policy if exists "Family can upload photos" on storage.objects;
-create policy "Family can upload photos" on storage.objects
-  for insert to authenticated with check (bucket_id = 'photos');
-
-drop policy if exists "Family can replace photos" on storage.objects;
-create policy "Family can replace photos" on storage.objects
-  for update to authenticated using (bucket_id = 'photos');
-
-drop policy if exists "Family can delete photos" on storage.objects;
-create policy "Family can delete photos" on storage.objects
-  for delete to authenticated using (bucket_id = 'photos');
-
+-- Access rules (who can read/write) live in t8b_hardening.sql. Run it after this file.
 select 'ok' as setup;

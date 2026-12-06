@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#9B3D3A">
+<meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recipes">
@@ -399,8 +400,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
 .nav-item {
   flex: 1; max-width: 220px; min-height: 72px; padding: 8px 4px 6px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  color: #6E5D57; text-decoration: none; -webkit-tap-highlight-color: transparent;
-  font-size: 15px; font-weight: 600; line-height: 1.1; position: relative;
+  color: #5B4A44; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  font-size: 18px; font-weight: 600; line-height: 1.1; position: relative;
 }
 .nav-icon { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
 .nav-item:active .nav-icon { transform: scale(.92); }
@@ -412,7 +413,83 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
 }
 .nav-item:focus-visible { outline-offset: -4px; }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* ---------- Home footer, loading, recently deleted ---------- */
+.home-foot { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 26px; }
+.foot-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 56px; padding: 6px 12px;
+  font: inherit; font-size: .85rem; font-weight: 600; color: var(--muted); text-decoration: underline;
+  background: none; border: 0; border-radius: 12px; cursor: pointer;
+}
+.foot-link:hover { background: var(--tint); }
+.foot-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.loading-card, .locked-card { text-align: center; }
+.deleted-item { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: var(--radius); border: 1.5px solid #E8D9D3; padding: 14px 16px; margin-top: 12px; }
+.deleted-text { flex: 1; min-width: 0; }
+.deleted-name { font-size: 1.1rem; overflow-wrap: anywhere; }
+.deleted-meta { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+.deleted-restore { flex: none; min-width: 7em; }
+.save-error { margin: 18px 0 0; padding: 12px 14px; border-radius: 12px; background: #FDECEA; border: 2px solid #D9A5A0; color: #6E1B18; font-weight: 700; }
+.save-error:focus { outline: none; }
+.restored-note { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: #FFF6DC; border: 2px solid #E9CF86; font-size: .9rem; }
+.storage-note .link-btn { min-height: 44px; padding: 6px 8px; }
+
+/* ---------- Read a recipe card ---------- */
+.card-open { background: linear-gradient(135deg, #FFFFFF 0%, #FBEFEA 100%); }
+.card-open + input + .paste-open, .card-open ~ .paste-open { margin-top: 12px; }
+.card-reader {
+  display: flex; gap: 16px; align-items: flex-start; margin-top: 18px; padding: 20px;
+  background: #fff; border-radius: 22px; box-shadow: var(--shadow); border-top: 6px solid var(--red);
+}
+.card-reader-text { flex: 1; min-width: 0; }
+.card-reader h2 { font-size: 1.25rem; }
+.card-reader-sub { margin: 6px 0 0; color: var(--muted); font-size: .95rem; }
+.card-reader-msg { margin: 8px 0 0; }
+.card-thumb { flex: none; width: 84px; height: 108px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); transform: rotate(-3deg); box-shadow: 0 4px 10px rgba(58, 46, 42, .15); }
+.card-progress { position: relative; height: 8px; margin-top: 16px; border-radius: 4px; background: var(--tint); overflow: hidden; }
+.card-progress span { position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 4px; background: var(--red); animation: card-slide 1.6s ease-in-out infinite; }
+@keyframes card-slide { 0% { left: -40%; } 100% { left: 100%; } }
+.card-stop { margin-top: 10px; margin-left: -12px; }
+.card-reader-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.card-reader-actions .btn { width: 100%; }
+.card-reader .confirm-panel { margin-top: 0; }
+
+/* ---------- PIN sheet ---------- */
+.pin-backdrop {
+  position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(33, 25, 22, 0); transition: background-color .25s ease;
+}
+.pin-backdrop.open { background: rgba(33, 25, 22, .45); }
+.pin-sheet {
+  width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto;
+  background: var(--cream); border-radius: 26px 26px 0 0; box-shadow: 0 -8px 30px rgba(33, 25, 22, .25);
+  padding: 10px 24px; padding-bottom: max(18px, env(safe-area-inset-bottom)); text-align: center;
+  transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+}
+.pin-backdrop.open .pin-sheet { transform: translateY(0); }
+.pin-handle { width: 48px; height: 5px; border-radius: 3px; background: #D8C8BE; margin: 0 auto 12px; }
+.pin-lock { width: 52px; height: 52px; margin: 0 auto 6px; border-radius: 50%; background: var(--tint); display: grid; place-content: center; }
+.pin-lock-icon { width: 28px; height: 28px; fill: none; stroke: var(--red); stroke-width: 2.2; stroke-linecap: round; }
+.pin-sheet h2 { font-size: 1.3rem; }
+.pin-lead { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
+.pin-dots { display: flex; justify-content: center; gap: 14px; margin: 18px 0 6px; }
+.pin-dot { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--red); background: transparent; transition: background-color .12s; }
+.pin-dot.on { background: var(--red); }
+.pin-dots.shake { animation: pin-shake .42s cubic-bezier(.36, .07, .19, .97); }
+@keyframes pin-shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-8px); } 40%, 60% { transform: translateX(8px); } }
+.pin-status { min-height: 1.5em; margin: 6px 0 4px; font-size: .9rem; color: var(--muted); }
+.pin-status.err { color: #8A2420; font-weight: 700; }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 330px; margin: 8px auto 0; }
+.pin-key {
+  min-height: 68px; border-radius: 18px; border: 1.5px solid #E8D9D3; background: #fff; color: var(--ink); cursor: pointer;
+  font-family: var(--sans); font-size: 30px; font-weight: 600; line-height: 1; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 1px 2px rgba(58, 46, 42, .06);
+}
+.pin-key:active { background: var(--tint); transform: scale(.97); }
+.pin-key[disabled] { opacity: .45; cursor: default; }
+.pin-back { font-size: 26px; color: var(--muted); background: transparent; border-color: transparent; box-shadow: none; }
+.pin-cancel { margin-top: 10px; font-size: .95rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .pin-dots.shake { animation: none; } .card-progress span { animation: none; left: 0; width: 100%; opacity: .5; } }
 </style>
 </head>
 <body>
@@ -707,7 +784,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
   'use strict';
 
   // ---------------- Constants ----------------
-  var STORE_KEY = 'grammys-recipe-book-v1';
+  var STORE_KEY = 'grammys-recipe-book-v1';   // local-only mode (file:// and localhost)
   var CATEGORIES = [
     { slug: 'breakfast',  name: 'Breakfast',  emoji: '🥞', colors: ['#F7D9A8', '#E9A86B'] },
     { slug: 'lunch',      name: 'Lunch',      emoji: '🥪', colors: ['#F3E0B5', '#D9A066'] },
@@ -826,7 +903,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
 
   function isValidState(d) { return d && typeof d === 'object' && Array.isArray(d.recipes); }
 
-  function loadState() {
+  function loadSaved() {
     try {
       var probe = '__grb_probe__';
       window.localStorage.setItem(probe, '1');
@@ -839,7 +916,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     } catch (e) {
       storageWorks = false;
     }
-    return freshState();
+    return LOCAL_ONLY ? freshState() : { version: 1, recipes: [] };
   }
 
   function str(v) { return typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : ''); }
@@ -847,6 +924,13 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
   function sanitizeState(d) {
     var seen = {};
     var recipes = d.recipes.filter(function (r) { return r && typeof r === 'object' && !Array.isArray(r); }).map(function (r) {
+      return sanitizeRecipe(r, seen);
+    });
+    var out = { version: 1, recipes: recipes };
+    if (typeof d.fetchedAt === 'string') out.fetchedAt = d.fetchedAt;
+    return out;
+  }
+  function sanitizeRecipe(r, seen) {
       var id = str(r.id) || uid('r');
       while (seen[id]) id = uid('r');
       seen[id] = true;
@@ -866,13 +950,10 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
           if (typeof st === 'string') return { id: uid('s'), text: st };
           return st && typeof st === 'object' ? { id: str(st.id) || uid('s'), text: str(st.text) } : null;
         }).filter(function (st) { return st && st.text; }),
-        updatedAt: str(r.updatedAt)
+        updatedAt: str(r.updatedAt),
+        deletedAt: str(r.deletedAt)
       };
-    });
-    return { version: 1, recipes: recipes };
   }
-
-  function savedToast(msg) { toast(persist() ? msg : 'Saved for now only'); }
 
   function persist() {
     try {
@@ -891,11 +972,231 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     }
   }
 
-  function setStorageNote(msg) {
+  function setStorageNote(msg, retry) {
     var el = document.getElementById('storage-note');
     el.textContent = msg;
+    if (msg && retry) {
+      el.appendChild(document.createTextNode(' '));
+      el.appendChild(h('button', { type: 'button', class: 'link-btn', id: 'retry-load', text: 'Try again', onclick: function () { setStorageNote('Loading\u2026'); retry(); } }));
+    }
     el.hidden = !msg;
   }
+
+  // ---------------- Data layer: local (file:// and localhost) or Supabase ----------------
+  // Reading is open to anyone. Adding, editing and deleting need the family sign-in (the PIN is the
+  // password of FAMILY_EMAIL, typed on the keypad; it is never stored in this file).
+  var SUPABASE_URL = 'https://tdqscaladbalfpuesrku.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_eau4j-xCDbrDK6dHE1ZsLw_2DJCQpJo';
+  var FAMILY_EMAIL = 'family@grammysrecipes.app';
+  var PHOTO_PREFIX = SUPABASE_URL + '/storage/v1/object/public/photos/';
+  var SESSION_KEY = 'grammys-recipes-session';
+  var DRAFT_KEY = 'grammys-recipes-unsaved';
+  var LOCAL_ONLY = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname);
+  if (!LOCAL_ONLY) STORE_KEY = 'grammys-recipes-cache-v1';   // on the real site, localStorage is only a cache
+
+  function StoreError(kind, message, status) { this.kind = kind; this.message = message; this.status = status || 0; }
+  function lsGet(k) { try { return JSON.parse(window.localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+
+  var remote = (function () {
+    var session = lsGet(SESSION_KEY);
+    if (!session || typeof session.access_token !== 'string' || typeof session.refresh_token !== 'string') session = null;
+
+    function request(path, opts) {
+      opts = opts || {};
+      var headers = { apikey: SUPABASE_KEY };
+      if (opts.auth && session) headers.Authorization = 'Bearer ' + session.access_token;
+      if (opts.json !== undefined) headers['Content-Type'] = 'application/json';
+      Object.keys(opts.headers || {}).forEach(function (k) { headers[k] = opts.headers[k]; });
+      var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, opts.timeout || 20000) : null;
+      return fetch(SUPABASE_URL + path, {
+        method: opts.method || 'GET', headers: headers, signal: ctrl ? ctrl.signal : undefined,
+        body: opts.json !== undefined ? JSON.stringify(opts.json) : opts.body
+      }).then(function (res) {
+        clearTimeout(timer);
+        return res.text().then(function (txt) {
+          var data = null;
+          try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+          if (res.ok) return data;
+          var msg = (data && (data.error_description || data.message || data.msg || data.error)) || ('HTTP ' + res.status);
+          var friendly = !!(data && data.ok === false && typeof data.error === 'string' && data.error.length < 200);
+          if (res.status === 401 || res.status === 403 || (data && data.code === '42501') || (data && data.code === 'PGRST301')) { var ae = new StoreError('auth', msg, res.status); ae.friendly = friendly; throw ae; }
+          var se = new StoreError('server', msg, res.status); se.friendly = friendly; throw se;
+        });
+      }, function () {
+        clearTimeout(timer);
+        throw new StoreError('network', 'Could not reach the recipe book');
+      });
+    }
+    function keepSession(data) {
+      if (!data || !data.access_token || !data.refresh_token) throw new StoreError('server', 'Unexpected sign-in reply');
+      var exp = data.expires_at ? data.expires_at * 1000 : Date.now() + (data.expires_in || 3600) * 1000;
+      session = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: exp };
+      lsSet(SESSION_KEY, session);
+    }
+    function dropSession() { session = null; lsSet(SESSION_KEY, null); }
+    // Make sure we hold a usable access token before a write; refresh it quietly when it is about to expire.
+    function authed() {
+      if (!session) return Promise.reject(new StoreError('auth', 'Locked'));
+      if (session.expires_at - Date.now() > 60000) return Promise.resolve();
+      return request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', json: { refresh_token: session.refresh_token } })
+        .then(keepSession, function (err) { if (err.kind !== 'network') dropSession(); throw err.kind === 'network' ? err : new StoreError('auth', 'Session expired'); });
+    }
+    function write(fn) {
+      return authed().then(fn).catch(function (err) { if (err.kind === 'auth') dropSession(); throw err; });
+    }
+    function rows(path, auth) { return request('/rest/v1/recipes?select=*&' + path, { auth: !!auth }); }
+    function patch(id, body) {
+      return write(function () {
+        return request('/rest/v1/recipes?id=eq.' + encodeURIComponent(id), { method: 'PATCH', auth: true, json: body, headers: { Prefer: 'return=representation' } });
+      }).then(function (out) {
+        if (!Array.isArray(out) || !out.length) throw new StoreError('server', 'Recipe not found');
+        return fromRow(out[0]);
+      });
+    }
+    return {
+      mode: 'remote',
+      isUnlocked: function () { return !!session; },
+      list: function () { return rows('deleted_at=is.null&order=name.asc').then(function (r) { return (r || []).map(fromRow); }); },
+      listDeleted: function () {
+        return write(function () { return rows('deleted_at=not.is.null&order=deleted_at.desc', true); }).then(function (r) { return (r || []).map(fromRow); });
+      },
+      save: function (recipe) {
+        return write(function () {
+          return request('/rest/v1/recipes?on_conflict=id', { method: 'POST', auth: true, json: [toRow(recipe)],
+            headers: { Prefer: 'resolution=merge-duplicates,return=representation' } });
+        }).then(function (out) {
+          if (!Array.isArray(out) || !out.length) throw new StoreError('server', 'Nothing saved');
+          return fromRow(out[0]);
+        });
+      },
+      remove: function (id) { return patch(id, { deleted_at: new Date().toISOString() }); },
+      restore: function (id) { return patch(id, { deleted_at: null }); },
+      uploadPhoto: function (dataUrl, recipeId) {
+        var path = 'dish/' + String(recipeId).replace(/[^A-Za-z0-9_-]/g, '') + '-' + Date.now() + '.jpg';
+        return write(function () {
+          return request('/storage/v1/object/photos/' + path, { method: 'POST', auth: true, body: dataUrlToBlob(dataUrl),
+            headers: { 'Content-Type': 'image/jpeg', 'cache-control': 'max-age=31536000' }, timeout: 60000 });
+        }).then(function () { return PHOTO_PREFIX + path; });
+      },
+      readCard: function (dataUrl) {
+        return write(function () {
+          return request('/functions/v1/read-card', { method: 'POST', auth: true, json: { image: dataUrl }, timeout: 100000 })
+            .catch(function (err) { if (err.kind === 'auth' && err.status !== 401) err.kind = 'server'; throw err; });   // 403 = not allowed, not a sign-in problem
+        }).then(function (out) {
+          if (!out || out.ok !== true || !out.recipe) throw new StoreError('server', 'No recipe in the reply');
+          return out.recipe;
+        });
+      },
+      signIn: function (pin) {
+        return request('/auth/v1/token?grant_type=password', { method: 'POST', json: { email: FAMILY_EMAIL, password: pin } })
+          .then(keepSession, function (err) {
+            if (err.kind === 'network') throw err;
+            if (err.status === 429) throw new StoreError('busy', 'Too many tries', 429);
+            throw new StoreError('badpin', 'That PIN didn’t work', err.status);
+          });
+      },
+      signOut: function () {
+        var s = session;
+        dropSession();
+        if (s) request('/auth/v1/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } }).catch(function () { /* already locked here */ });
+        return Promise.resolve();
+      }
+    };
+  })();
+
+  var local = {
+    mode: 'local',
+    isUnlocked: function () { return true; },
+    list: function () { return Promise.resolve(liveRecipes()); },
+    listDeleted: function () {
+      return Promise.resolve(state.recipes.filter(function (r) { return r.deletedAt; })
+        .sort(function (a, b) { return a.deletedAt < b.deletedAt ? 1 : -1; }));
+    },
+    save: function (recipe) { var r = clone(recipe); r.updatedAt = new Date().toISOString(); return Promise.resolve(r); },
+    remove: function (id) { var r = clone(anyRecipe(id)); r.deletedAt = new Date().toISOString(); return Promise.resolve(r); },
+    restore: function (id) { var r = clone(anyRecipe(id)); r.deletedAt = ''; return Promise.resolve(r); },
+    uploadPhoto: function (dataUrl) { return Promise.resolve(dataUrl); },
+    readCard: function () { return Promise.reject(new StoreError('network', 'The card reader needs the online book')); },
+    signIn: function () { return Promise.resolve(); },
+    signOut: function () { return Promise.resolve(); }
+  };
+  var store = LOCAL_ONLY ? local : remote;
+
+  function dataUrlToBlob(dataUrl) {
+    var parts = String(dataUrl).split(','), bin = atob(parts[1] || ''), buf = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return new Blob([buf], { type: (parts[0].match(/data:([^;]+)/) || [])[1] || 'image/jpeg' });
+  }
+  function toRow(r) {
+    return {
+      id: r.id, category: r.category, name: r.name, servings: r.servings || '', time: r.time || '', note: r.note || '',
+      dish_image: r.dishImage || '',
+      ingredients: r.ingredients.map(function (i) { return { id: i.id, text: i.text }; }),
+      steps: r.steps.map(function (s) { return { id: s.id, text: s.text }; })
+    };
+  }
+  function fromRow(row) {
+    return sanitizeRecipe({
+      id: row.id, category: row.category, name: row.name, servings: row.servings, time: row.time, note: row.note,
+      dishImage: row.dish_image, ingredients: row.ingredients, steps: row.steps,
+      updatedAt: row.updated_at, deletedAt: row.deleted_at || ''
+    }, {});
+  }
+  // Server rows carry no check marks: keep this phone's ticks (matched by ingredient id).
+  function withLocalChecks(fresh) {
+    var old = anyRecipe(fresh.id);
+    if (old) {
+      var ticked = {};
+      old.ingredients.forEach(function (i) { if (i.checked) ticked[i.id] = true; });
+      fresh.ingredients.forEach(function (i) { i.checked = !!ticked[i.id]; });
+      if (old.cardImage) fresh.cardImage = old.cardImage;
+    }
+    return fresh;
+  }
+  function putRecipe(r) {
+    for (var i = 0; i < state.recipes.length; i++) if (state.recipes[i].id === r.id) { state.recipes[i] = r; return; }
+    state.recipes.push(r);
+  }
+
+  // Cached recipes show instantly; then fetch the latest. While someone is typing, never redraw the form.
+  var loadState = { loaded: LOCAL_ONLY, failed: false, busy: false, at: 0 };
+  function refreshFromServer() {
+    if (LOCAL_ONLY || loadState.busy) return Promise.resolve();
+    loadState.busy = true;
+    return store.list().then(function (list) {
+      state.recipes = list.map(withLocalChecks);
+      state.fetchedAt = new Date().toISOString();
+      loadState = { loaded: true, failed: false, busy: false, at: Date.now() };
+      persist();
+      setStorageNote('');
+      redrawUnlessEditing();
+    }, function () {
+      loadState.busy = false; loadState.failed = true;
+      if (!loadState.loaded) {
+        setStorageNote('Couldn’t load the recipes. Check your internet, then tap Try again.', refreshFromServer);
+        redrawUnlessEditing();
+      }
+    });
+  }
+  function redrawUnlessEditing() {
+    var r = parseRoute();
+    if (r.name === 'edit' || r.name === 'new' || pinEl) return;
+    render({ keepScroll: true });
+  }
+  window.addEventListener('online', function () { refreshFromServer(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && Date.now() - loadState.at > 60000) refreshFromServer();
+  });
+
+  // Unsaved typing survives a failed save, even if the page is closed.
+  function keepUnsaved(key, d) { lsSet(DRAFT_KEY, { key: key, draft: d, at: Date.now() }); }
+  function takeUnsaved(key) {
+    var u = lsGet(DRAFT_KEY);
+    return u && u.key === key && u.draft && Date.now() - u.at < 7 * 864e5 ? u.draft : null;
+  }
+  function dropUnsaved() { lsSet(DRAFT_KEY, null); }
 
   // ---------------- Helpers ----------------
   function h(tag, props) {
@@ -924,13 +1225,23 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
   // An ingredient line like "For the crust:" is a little sub-heading, not something to check off.
   function isSubhead(t) { t = String(t || '').trim(); return t.length > 1 && t.length <= 60 && /:$/.test(t); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function safeImg(src) { return typeof src === 'string' && src.indexOf('data:image/') === 0 ? src : ''; }
-  function findRecipe(id) {
+  function safeImg(src) {
+    if (typeof src !== 'string') return '';
+    if (src.indexOf('data:image/') === 0) return src;
+    if (src.indexOf(PHOTO_PREFIX) === 0 && !/["'<>\s]/.test(src)) return src;
+    return '';
+  }
+  function anyRecipe(id) {
     for (var i = 0; i < state.recipes.length; i++) if (state.recipes[i].id === id) return state.recipes[i];
     return null;
   }
-  function recipesIn(slug) { return state.recipes.filter(function (r) { return r.category === slug; }); }
-  function countLabel(n) { return n === 0 ? 'No recipes yet' : n === 1 ? '1 recipe' : n + ' recipes'; }
+  function findRecipe(id) { var r = anyRecipe(id); return r && !r.deletedAt ? r : null; }
+  function liveRecipes() { return state.recipes.filter(function (r) { return !r.deletedAt; }); }
+  function recipesIn(slug) { return liveRecipes().filter(function (r) { return r.category === slug; }); }
+  function countLabel(n) {
+    if (!loadState.loaded) return loadState.failed ? '' : 'Loading\u2026';
+    return n === 0 ? 'No recipes yet' : n === 1 ? '1 recipe' : n + ' recipes';
+  }
 
   function placeholder(cat, extraClass) {
     var c = cat || CATEGORIES[0];
@@ -943,6 +1254,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
   }
 
   var toastTimer = null;
+  function hideToast() { clearTimeout(toastTimer); document.getElementById('toast').classList.remove('show'); }
   function toast(msg) {
     var t = document.getElementById('toast');
     t.textContent = msg;
@@ -952,7 +1264,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
   }
 
   // ---------------- Image processing ----------------
-  function processImage(file) {
+  function processImage(file, maxSide, quality) {
+    maxSide = maxSide || 1200; quality = quality || 0.8;
     return new Promise(function (resolve, reject) {
       if (!file) { reject(new Error('No file chosen.')); return; }
       if (file.type && file.type.indexOf('image/') !== 0) { reject(new Error('That file is not a picture.')); return; }
@@ -966,7 +1279,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
           try {
             var w = img.naturalWidth, hgt = img.naturalHeight;
             if (!w || !hgt) throw new Error('Empty image');
-            var scale = Math.min(1, 1200 / Math.max(w, hgt));
+            var scale = Math.min(1, maxSide / Math.max(w, hgt));
             var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(hgt * scale));
             var canvas = document.createElement('canvas');
             canvas.width = cw; canvas.height = ch;
@@ -975,7 +1288,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, cw, ch);
             ctx.drawImage(img, 0, 0, cw, ch);
-            var url = canvas.toDataURL('image/jpeg', 0.8);
+            var url = canvas.toDataURL('image/jpeg', quality);
             if (url.indexOf('data:image/') !== 0) throw new Error('Bad output');
             resolve(url);
           } catch (err) {
@@ -1048,6 +1361,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     }
     if (parts[0] === 'new') return { name: 'new', cat: '', key: 'new:' };
     if (parts[0] === 'search') return { name: 'search', key: 'search' };
+    if (parts[0] === 'deleted') return { name: 'deleted', key: 'deleted' };
     return { name: 'home', key: 'home' };
   }
 
@@ -1066,14 +1380,20 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     if (newScreen) ui = {};
     if (route.name !== 'edit' && route.name !== 'new') { draft = null; draftKey = null; }
 
+    closePinSheet();
+    var locked = (route.name === 'edit' || route.name === 'new' || route.name === 'deleted') && needsPin();
+    if (route.name !== 'deleted') deletedCache = null;
     var view;
-    if (route.name === 'category') view = viewCategory(route.cat);
+    if (locked) view = lockedView();
+    else if (route.name === 'category') view = viewCategory(route.cat);
     else if (route.name === 'recipe') view = viewRecipe(route.id);
     else if (route.name === 'edit' || route.name === 'new') view = viewEdit(route);
     else if (route.name === 'search') view = viewSearch();
+    else if (route.name === 'deleted') view = viewDeleted();
     else view = viewHome();
 
     main.replaceChildren(view);
+    if (locked) guardRoute();
     autosizeAll(main);
     updateNav(route);
 
@@ -1087,7 +1407,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     }
     lastScreenKey = route.key;
     lastRenderedHash = location.hash;
-    var titleBits = { category: (catBySlug(route.cat) || {}).name, search: 'Search', 'new': 'New Recipe' };
+    var titleBits = { category: (catBySlug(route.cat) || {}).name, search: 'Search', 'new': 'New Recipe', deleted: 'Recently deleted' };
     var r = route.id ? findRecipe(route.id) : null;
     document.title = (r ? r.name + ' \u00B7 ' : titleBits[route.name] ? titleBits[route.name] + ' \u00B7 ' : '') + 'Grammy\'s Recipes';
   }
@@ -1101,9 +1421,10 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
   // ---------------- Views: Home ----------------
   function viewHome() {
     return h('div', null,
-      h('div', { class: 'home-hero' }, h('h1', { text: 'Grammy\'s Recipes' })),
+      h('h1', { class: 'visually-hidden', text: 'Grammy\'s Recipes' }),
       h('h2', { class: 'visually-hidden', text: 'Recipe categories' }),
-      categoryGrid()
+      categoryGrid(),
+      homeFoot()
     );
   }
 
@@ -1134,7 +1455,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
         h('span', { class: 'tile-name', text: r.name })
       );
     });
-    if (!list.length) tiles = [h('p', { class: 'empty-cat', text: 'No recipes here yet. Tap \u201CNew Recipe\u201D below to add one.' })];
+    if (!list.length) tiles = [h('p', { class: 'empty-cat', text: !loadState.loaded ? (loadState.failed ? 'Couldn\u2019t load the recipes yet.' : 'Loading recipes\u2026') : 'No recipes here yet. Tap \u201CNew Recipe\u201D below to add one.' })];
     return h('div', null,
       backLink('#/', 'Home'),
       h('div', { class: 'page-title' },
@@ -1172,7 +1493,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
 
   function viewRecipe(id) {
     var r = findRecipe(id);
-    if (!r) return notFound('That recipe may have been deleted.');
+    if (!r) return loadState.loaded ? notFound('That recipe may have been deleted.') : loadingView();
     var c = catBySlug(r.category) || CATEGORIES[0];
     var dish = safeImg(r.dishImage);
 
@@ -1213,7 +1534,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
         h('p', { class: 'recipe-note', text: r.note || 'From Grammy\'s kitchen' }),
         chips.length ? h('div', { class: 'chips' }, chips) : null,
         h('div', { class: 'edit-top' },
-          h('button', { type: 'button', class: 'btn btn-primary btn-block', onclick: function () { go('#/r/' + encodeURIComponent(r.id) + '/edit'); } }, '✎ Edit this recipe'))
+          h('button', { type: 'button', class: 'btn btn-primary btn-block', onclick: function () { requireUnlock(function () { go('#/r/' + encodeURIComponent(r.id) + '/edit'); }); } }, '✎ Edit this recipe'))
       ),
       h('section', { class: 'card', 'aria-labelledby': 'ing-h' },
         h('div', { class: 'section-head' },
@@ -1258,7 +1579,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       return toks.some(function (t) { return t === w || t === w + 's' || t === w + 'es' || w === t + 's' || w === t + 'es'; });
     }
     var byName = [], byIng = [];
-    state.recipes.forEach(function (r) {
+    liveRecipes().forEach(function (r) {
       var nameT = tokens(r.name);
       var ingT = tokens(r.ingredients.map(function (i) { return i.text; }).join(' '));
       if (words.every(function (w) { return wordStart(nameT, w); })) byName.push(r);
@@ -1363,6 +1684,196 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       searchResults());
   }
 
+  // ---------------- Family PIN ----------------
+  function needsPin() { return store.mode === 'remote' && !store.isUnlocked(); }
+  function requireUnlock(then) { if (needsPin()) openPinSheet(then); else then(); }
+
+  var pinEl = null, pinKeyHandler = null, pinFails = 0, pinWaitUntil = 0;
+  function openPinSheet(onDone, onCancel) {
+    closePinSheet();
+    var digits = '', busy = false;
+    var dots = h('div', { class: 'pin-dots', 'aria-hidden': 'true' });
+    var status = h('p', { class: 'pin-status', id: 'pin-status', role: 'status', 'aria-live': 'polite' });
+    var count = h('p', { class: 'visually-hidden', id: 'pin-count', 'aria-live': 'polite' });
+    function drawDots() {
+      dots.replaceChildren();
+      for (var i = 0; i < 6; i++) dots.appendChild(h('span', { class: 'pin-dot' + (i < digits.length ? ' on' : '') }));
+      count.textContent = digits.length ? digits.length + ' of 6 digits' : '';
+    }
+    function waiting() { return Date.now() < pinWaitUntil; }
+    function setKeysDisabled(on) {
+      Array.prototype.forEach.call(pinEl.querySelectorAll('.pin-key'), function (k) { k.disabled = on; });
+    }
+    function press(d) {
+      if (busy || waiting() || digits.length >= 6) return;
+      digits += d; status.textContent = ''; status.className = 'pin-status';
+      drawDots();
+      if (digits.length === 6) submit();
+    }
+    function back() { if (busy) return; digits = digits.slice(0, -1); drawDots(); }
+    function fail(msg) {
+      busy = false; digits = ''; drawDots();
+      status.textContent = msg; status.className = 'pin-status err';
+      dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+      setKeysDisabled(false);
+    }
+    function submit() {
+      busy = true; setKeysDisabled(true);
+      status.className = 'pin-status'; status.textContent = 'Checking…';
+      store.signIn(digits).then(function () {
+        pinFails = 0;
+        closePinSheet();
+        toast('Unlocked — you can add and edit recipes');
+        if (onDone) onDone();
+        else redrawUnlessEditing();
+      }, function (err) {
+        if (err.kind === 'badpin') {
+          pinFails++;
+          if (pinFails >= 5) {
+            pinWaitUntil = Date.now() + 30000; pinFails = 0;
+            fail('That PIN didn’t work. Please wait 30 seconds, then try again.');
+            setKeysDisabled(true);
+            setTimeout(function () { if (pinEl) { setKeysDisabled(false); status.textContent = ''; } }, 30000);
+          } else fail('That PIN didn’t work. Try again.');
+        } else if (err.kind === 'busy') fail('Too many tries. Please wait a minute and try again.');
+        else fail('Couldn’t connect. Check your internet and try again.');
+      });
+    }
+    function cancel() {
+      closePinSheet();
+      if (onCancel) onCancel();
+    }
+    var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'back'].map(function (k) {
+      if (!k) return h('span', { class: 'pin-gap', 'aria-hidden': 'true' });
+      if (k === 'back') return h('button', { type: 'button', class: 'pin-key pin-back', 'aria-label': 'Delete last digit', text: '⌫', onclick: back });
+      return h('button', { type: 'button', class: 'pin-key', text: k, onclick: function () { press(k); } });
+    });
+    var panel = h('div', { class: 'pin-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pin-title', 'aria-describedby': 'pin-lead' },
+      h('div', { class: 'pin-handle', 'aria-hidden': 'true' }),
+      h('div', { class: 'pin-lock', 'aria-hidden': 'true' }, svg('0 0 24 24', 'pin-lock-icon', [['rect', { x: '5', y: '10.5', width: '14', height: '10', rx: '2.5' }], ['path', { d: 'M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5' }]])),
+      h('h2', { id: 'pin-title', text: 'Enter the family PIN' }),
+      h('p', { class: 'pin-lead', id: 'pin-lead', text: 'So only family can add or change recipes.' }),
+      dots, count, status,
+      h('div', { class: 'pin-pad' }, keys),
+      h('button', { type: 'button', class: 'btn btn-quiet pin-cancel', id: 'pin-cancel', text: 'Not now', onclick: cancel }));
+    pinEl = h('div', { class: 'pin-backdrop', id: 'pin-sheet', onclick: function (e) { if (e.target === pinEl) cancel(); } }, panel);
+    drawDots();
+    document.body.appendChild(pinEl);
+    document.body.classList.add('no-scroll');
+    pinKeyHandler = function (e) {
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); back(); }
+      else if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+      else if (e.key === 'Tab') {
+        var f = [].slice.call(panel.querySelectorAll('button:not([disabled])'));
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    };
+    document.addEventListener('keydown', pinKeyHandler);
+    if (waiting()) { setKeysDisabled(true); status.textContent = 'Please wait a little, then try again.'; }
+    requestAnimationFrame(function () { if (pinEl) pinEl.classList.add('open'); });
+    var first = panel.querySelector('.pin-key');
+    if (first) first.focus({ preventScroll: true });
+  }
+  function closePinSheet() {
+    if (pinEl) { pinEl.remove(); pinEl = null; }
+    if (pinKeyHandler) { document.removeEventListener('keydown', pinKeyHandler); pinKeyHandler = null; }
+    document.body.classList.remove('no-scroll');
+  }
+
+  // ---------------- Small screens: loading, locked, home footer, recently deleted ----------------
+  function loadingView() {
+    return h('div', null, backLink('#/', 'Home'), h('div', { class: 'card loading-card' },
+      h('h1', { class: 'screen-title', text: loadState.failed ? 'Couldn’t load this yet' : 'Loading…' }),
+      h('p', { class: 'subtle', text: loadState.failed ? 'Check your internet, then try again.' : 'Getting the latest recipes.' })));
+  }
+  function lockedView() {
+    return h('div', null,
+      backLink('#/', 'Home'),
+      h('div', { class: 'card locked-card' },
+        h('h1', { class: 'screen-title', text: 'Family only' }),
+        h('p', { class: 'subtle', text: 'Enter the family PIN to add or change recipes.' }),
+        h('button', { type: 'button', class: 'btn btn-primary btn-block', id: 'locked-pin', style: 'margin-top:16px', text: 'Enter the PIN', onclick: function () { guardRoute(); } })));
+  }
+  function guardRoute() {
+    openPinSheet(function () { render(); }, function () {
+      if (cameFromApp()) history.back(); else replaceRoute('#/');
+    });
+  }
+  function homeFoot() {
+    if (needsPin()) return null;
+    return h('div', { class: 'home-foot' },
+      h('a', { class: 'foot-link', href: '#/deleted', id: 'deleted-link' }, '↺ Recently deleted'),
+      store.mode === 'remote' ? h('button', { type: 'button', class: 'foot-link', id: 'lock-btn', onclick: function () {
+        store.signOut().then(function () { toast('Locked. Enter the PIN to make changes.'); render({ keepScroll: true }); });
+      } }, svg('0 0 24 24', 'foot-icon', [['rect', { x: '5', y: '10.5', width: '14', height: '10', rx: '2.5' }], ['path', { d: 'M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5' }]]), 'Lock') : null);
+  }
+  function ago(iso) {
+    var t = Date.parse(iso);
+    if (!t) return '';
+    var days = Math.floor((Date.now() - t) / 864e5);
+    if (days <= 0) return 'today';
+    if (days === 1) return 'yesterday';
+    return days + ' days ago';
+  }
+  var deletedCache = null;   // {list} while on the screen
+  function viewDeleted() {
+    var wrap = h('div', { id: 'deleted-list' });
+    function draw() {
+      wrap.replaceChildren();
+      if (!deletedCache) { wrap.appendChild(h('p', { class: 'subtle', text: 'Loading…' })); return; }
+      if (deletedCache.error) {
+        wrap.appendChild(h('div', { class: 'card' }, h('p', { style: 'margin-top:0', text: 'Couldn’t load the deleted recipes. Check your internet.' }),
+          h('button', { type: 'button', class: 'btn', text: 'Try again', onclick: load })));
+        return;
+      }
+      if (!deletedCache.list.length) {
+        wrap.appendChild(h('p', { class: 'empty-cat', text: 'Nothing here. If a recipe is ever deleted, it shows up here so you can bring it back.' }));
+        return;
+      }
+      deletedCache.list.forEach(function (r) {
+        var c = catBySlug(r.category) || CATEGORIES[0];
+        var busy = deletedCache.busy === r.id;
+        wrap.appendChild(h('div', { class: 'deleted-item' },
+          h('div', { class: 'deleted-text' },
+            h('h2', { class: 'deleted-name', text: r.name }),
+            h('p', { class: 'deleted-meta', text: c.name + ' · deleted ' + ago(r.deletedAt) })),
+          h('button', { type: 'button', class: 'btn btn-primary deleted-restore', id: 'restore-' + r.id, disabled: busy, 'aria-label': 'Restore ' + r.name,
+            text: busy ? 'Restoring…' : 'Restore', onclick: function () { restore(r); } })));
+      });
+      if (deletedCache.error2) wrap.appendChild(h('p', { class: 'form-error', role: 'alert', text: deletedCache.error2 }));
+    }
+    function load() {
+      deletedCache = null; draw();
+      store.listDeleted().then(function (list) { deletedCache = { list: list }; draw(); }, function (err) {
+        if (err && err.kind === 'auth') { render(); return; }
+        deletedCache = { list: [], error: true }; draw();
+      });
+    }
+    function restore(r) {
+      deletedCache.busy = r.id; deletedCache.error2 = ''; draw();
+      store.restore(r.id).then(function (back) {
+        putRecipe(withLocalChecks(back));
+        persist();
+        deletedCache.list = deletedCache.list.filter(function (x) { return x.id !== r.id; });
+        deletedCache.busy = null; draw();
+        toast('“' + back.name + '” is back');
+      }, function (err) {
+        deletedCache.busy = null;
+        if (err && err.kind === 'auth') { render(); return; }
+        deletedCache.error2 = 'Couldn’t restore — check your internet and try again.'; draw();
+      });
+    }
+    load();
+    return h('div', null,
+      backLink('#/', 'Home'),
+      h('h1', { class: 'screen-title', text: 'Recently deleted' }),
+      h('p', { class: 'subtle', text: 'Deleted recipes wait here for 30 days. Tap Restore to bring one back.' }),
+      wrap);
+  }
+
   // ---------------- Bottom navigation ----------------
   var navEl = document.getElementById('bottom-nav');
   function newRecipeHash() {
@@ -1382,11 +1893,11 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
         render();    // draw now, inside the tap, so the phone lets the search box open the keyboard
       }),
       navItem('home', 'Home', ICON_HOME, function () { if (parseRoute().name !== 'home') go('#/'); else window.scrollTo(0, 0); }),
-      navItem('new', 'New Recipe', ICON_PLUS, function () { go(newRecipeHash()); })
+      navItem('new', 'New Recipe', ICON_PLUS, function () { requireUnlock(function () { go(newRecipeHash()); }); })
     );
   }
   function updateNav(route) {
-    var editing = route.name === 'edit' || route.name === 'new';
+    var editing = (route.name === 'edit' || route.name === 'new') && !!main.querySelector('form');
     document.body.classList.toggle('editing', editing);
     navEl.hidden = editing;
     var active = route.name === 'search' ? 'search' : route.name === 'home' ? 'home' : '';
@@ -1409,10 +1920,15 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
         ingredients: [{ id: uid('i'), text: '', checked: false }], steps: [{ id: uid('s'), text: '' }], updatedAt: '' };
     } else {
       var existing = findRecipe(route.id);
-      if (!existing) return notFound('That recipe may have been deleted.');
+      if (!existing) return loadState.loaded ? notFound('That recipe may have been deleted.') : loadingView();
       base = existing;
     }
-    if (draftKey !== route.key || !draft) { draft = clone(base); draftKey = route.key; }
+    if (draftKey !== route.key || !draft) {
+      var kept = takeUnsaved(route.key);
+      if (kept && Array.isArray(kept.ingredients) && Array.isArray(kept.steps) && kept.id) { draft = kept; ui.restored = true; }
+      else draft = clone(base);
+      draftKey = route.key;
+    }
     return buildEditForm(isNew);
   }
 
@@ -1571,6 +2087,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       else replaceRoute(hash);
     }
     function cancel() {
+      dropUnsaved();
       if (!isNew) { leaveEdit('#/r/' + encodeURIComponent(d.id)); return; }
       leaveEdit(backHref);
     }
@@ -1582,20 +2099,49 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
         rerenderEdit(ui.catError ? 'f-category' : 'f-name');
         return;
       }
+      if (ui.saving) return;
       var clean = {
         id: d.id, category: d.category,
         name: oneLine(d.name), servings: oneLine(d.servings), time: oneLine(d.time), note: oneLine(d.note),
         dishImage: safeImg(d.dishImage), cardImage: safeImg(d.cardImage),
         ingredients: d.ingredients.filter(function (i) { return oneLine(i.text); }).map(function (i) { return { id: i.id, text: oneLine(i.text), checked: !!i.checked }; }),
         steps: d.steps.filter(function (s) { return s.text.trim(); }).map(function (s) { return { id: s.id, text: s.text.trim() }; }),
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(), deletedAt: ''
       };
-      var idx = -1;
-      for (var i = 0; i < state.recipes.length; i++) if (state.recipes[i].id === clean.id) idx = i;
-      if (idx >= 0) state.recipes[idx] = clean; else state.recipes.push(clean);
-      savedToast(isNew ? 'Recipe added' : 'Changes saved');
-      if (isNew) { draft = null; draftKey = null; replaceRoute('#/r/' + encodeURIComponent(clean.id)); }
-      else leaveEdit('#/r/' + encodeURIComponent(clean.id));
+      var myKey = draftKey;
+      ui.saving = true; ui.saveError = '';
+      rerenderEdit(null);
+      var photo = store.mode === 'remote' && clean.dishImage.indexOf('data:') === 0
+        ? store.uploadPhoto(clean.dishImage, clean.id) : Promise.resolve(clean.dishImage);
+      photo.then(function (url) {
+        clean.dishImage = url;
+        if (d.dishImage !== url) d.dishImage = url;   // a retry reuses the photo already uploaded
+        return store.save(clean);
+      }).then(function (saved) {
+        saved.ingredients.forEach(function (i) { var was = clean.ingredients.filter(function (x) { return x.id === i.id; })[0]; i.checked = !!(was && was.checked); });
+        if (!saved.cardImage && clean.cardImage) saved.cardImage = clean.cardImage;
+        putRecipe(saved);
+        dropUnsaved();
+        var kept = persist();
+        if (draftKey !== myKey) return;   // she already left this screen
+        ui.saving = false;
+        toast(kept || store.mode === 'remote' ? (isNew ? 'Recipe added' : 'Changes saved') : 'Saved for now only');
+        if (isNew) { draft = null; draftKey = null; replaceRoute('#/r/' + encodeURIComponent(saved.id)); }
+        else leaveEdit('#/r/' + encodeURIComponent(saved.id));
+      }, function (err) {
+        ui.saving = false;
+        if (draftKey !== myKey) return;
+        keepUnsaved(myKey, d);
+        if (err && err.kind === 'auth') {
+          ui.saveError = 'Please enter the family PIN to save.';
+          rerenderEdit(null);
+          openPinSheet(function () { ui.saveError = ''; save(); });
+          return;
+        }
+        ui.saveError = 'Couldn\u2019t save \u2014 check your internet and try again.';
+        hideToast();
+        rerenderEdit('save-error');
+      });
     }
 
     // ---------- Paste a recipe (T3) ----------
@@ -1615,6 +2161,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       d.ingredients = merge(d.ingredients, p.ingredients, function (t) { return { id: uid('i'), text: t, checked: false }; });
       d.steps = merge(d.steps, p.steps, function (t) { return { id: uid('s'), text: t }; });
       ui.pasteOpen = false; ui.pasteText = ''; ui.pasteMsg = ''; ui.pasteConfirm = null; ui.nameError = false;
+      ui.cardState = null; ui.cardPhoto = null; ui.cardConfirm = null; ui.cardError = '';
       rerenderEdit('f-name');
       var nameEl = document.getElementById('f-name');
       if (nameEl && nameEl.scrollIntoView) nameEl.scrollIntoView({ block: 'center' });
@@ -1740,22 +2287,130 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       );
     }
 
+    // ---------- Read a recipe card (T9) ----------
+    var cardToken = ui.cardToken || 0;
+    function readCard(photo) {
+      var my = ++cardToken;
+      ui.cardToken = my; ui.cardPhoto = photo; ui.cardState = 'reading'; ui.cardError = ''; ui.cardConfirm = null;
+      ui.pasteOpen = false;
+      var myKey = draftKey;
+      hideToast();
+      rerenderEdit('card-stop');
+      store.readCard(photo).then(function (recipe) {
+        if (draftKey !== myKey || ui.cardToken !== my) return;     // she left, or tapped Stop
+        var p = {
+          name: oneLine(recipe.name), servings: oneLine(recipe.servings), time: oneLine(recipe.time), note: oneLine(recipe.note),
+          ingredients: (recipe.ingredients || []).map(oneLine).filter(Boolean), steps: (recipe.steps || []).map(function (s) { return String(s).trim(); }).filter(Boolean)
+        };
+        ui.cardState = null; ui.cardPhoto = null;
+        if (hasExistingLists()) { ui.cardConfirm = p; rerenderEdit('card-replace'); return; }
+        applyParsed(p, 'fresh');
+      }, function (err) {
+        if (draftKey !== myKey || ui.cardToken !== my) return;
+        if (err && err.kind === 'auth') {
+          ui.cardState = null; rerenderEdit(null);
+          openPinSheet(function () { readCard(photo); });
+          return;
+        }
+        ui.cardState = 'error';
+        ui.cardStatus = err && err.status || 0;
+        hideToast();
+        ui.cardError = err && err.kind === 'server' && err.friendly ? err.message
+          : err && err.kind === 'network' ? 'Couldn’t reach the card reader. Check your internet and try again.'
+          : 'Something went wrong reading the card. Please try again.';
+        rerenderEdit(ui.cardStatus === 422 ? 'card-again' : 'card-retry');
+      });
+    }
+    var cardInput = photoInput(function (file) {
+      ui.cardState = 'preparing'; ui.cardError = ''; rerenderEdit(null);
+      processImage(file, 1600, 0.85).then(readCard, function (err) {
+        ui.cardState = 'error'; ui.cardError = err.message; ui.cardPhoto = null;
+        rerenderEdit('card-again');
+      });
+    });
+    var cardSection = null;
+    if (isNew && store.mode === 'remote') {
+      if (ui.cardState === 'reading' || ui.cardState === 'preparing') {
+        cardSection = h('section', { class: 'card-reader is-busy', 'aria-labelledby': 'card-h', 'aria-busy': 'true' },
+          ui.cardPhoto ? h('img', { class: 'card-thumb', src: ui.cardPhoto, alt: '' }) : null,
+          h('div', { class: 'card-reader-text' },
+            h('h2', { id: 'card-h', text: 'Reading Grammy’s card…' }),
+            h('p', { class: 'card-reader-sub', role: 'status', text: ui.cardState === 'preparing' ? 'Getting the photo ready…' : 'This takes about 20 seconds.' }),
+            h('div', { class: 'card-progress', 'aria-hidden': 'true' }, h('span')),
+            h('button', { type: 'button', class: 'btn btn-quiet card-stop', id: 'card-stop', text: 'Stop', onclick: function () {
+              ui.cardToken = ++cardToken; ui.cardState = null; ui.cardPhoto = null; rerenderEdit('card-open');
+            } })));
+      } else if (ui.cardState === 'error') {
+        cardSection = h('section', { class: 'card-reader is-error', 'aria-labelledby': 'card-h' },
+          h('div', { class: 'card-reader-text' },
+            h('h2', { id: 'card-h', text: 'Couldn’t read the card' }),
+            h('p', { class: 'card-reader-msg', id: 'card-msg', role: 'alert', text: ui.cardError }),
+            h('div', { class: 'card-reader-actions' }, (function () {
+              // After "couldn't find a recipe" (422) a new photo is the better next step; otherwise try the same one again.
+              var photoFirst = !ui.cardPhoto || ui.cardStatus === 422;
+              var retry = ui.cardPhoto ? h('button', { type: 'button', class: 'btn' + (photoFirst ? '' : ' btn-primary'), id: 'card-retry', text: 'Try again', onclick: function () { readCard(ui.cardPhoto); } }) : null;
+              var again = h('button', { type: 'button', class: 'btn' + (photoFirst ? ' btn-primary' : ''), id: 'card-again', text: ui.cardPhoto ? 'Use a different photo' : 'Choose a photo', onclick: function () { cardInput.click(); } });
+              return photoFirst ? [again, retry] : [retry, again];
+            })(),
+              h('button', { type: 'button', class: 'btn btn-quiet', id: 'card-paste', text: 'Or paste the text instead', onclick: function () {
+                ui.cardState = null; ui.cardPhoto = null; ui.cardError = ''; ui.pasteOpen = true; rerenderEdit('paste-text');
+              } }))),
+          cardInput);
+      } else if (ui.cardConfirm) {
+        var cp = ui.cardConfirm;
+        cardSection = h('section', { class: 'card-reader', 'aria-labelledby': 'card-h' },
+          h('div', { class: 'card-reader-text' },
+            h('div', { class: 'confirm-panel paste-confirm', role: 'group', 'aria-labelledby': 'card-h' },
+              h('p', { id: 'card-h' }, 'Replace what’s there?',
+                h('span', { class: 'confirm-sub', text: 'This recipe already has ingredients or steps. Replace them with the ones from the card, or keep both?' })),
+              h('div', { class: 'confirm-actions' },
+                h('button', { type: 'button', class: 'btn btn-primary', id: 'card-replace', text: 'Yes, replace', onclick: function () { ui.cardConfirm = null; applyParsed(cp, 'replace'); } }),
+                h('button', { type: 'button', class: 'btn', id: 'card-keep', text: 'No, keep both', onclick: function () { ui.cardConfirm = null; applyParsed(cp, 'append'); } })))));
+      } else if (!ui.pasteOpen) {
+        cardSection = h('div', null,
+          h('button', { type: 'button', class: 'paste-open card-open', id: 'card-open', onclick: function () { cardInput.click(); } },
+            h('span', { class: 'paste-open-icon', 'aria-hidden': 'true', text: '📷' }),
+            h('span', { class: 'paste-open-text' },
+              h('span', { class: 'paste-open-title', text: 'Read a recipe card' }),
+              h('span', { class: 'paste-open-sub', text: 'Take or choose a photo of the card' }))),
+          cardInput);
+      }
+    }
+    if (cardSection && ui.cardState) pasteSection = null;   // one thing at a time while reading / after an error
+
     var dangerZone = null;
     if (!isNew) {
       dangerZone = h('div', { class: 'danger-zone' });
       if (ui.confirmDelete) {
         dangerZone.appendChild(h('div', { class: 'confirm-panel', role: 'group', 'aria-labelledby': 'del-q' },
-          h('p', { id: 'del-q', text: 'Delete "' + (d.name || 'this recipe') + '" for good? This can\'t be undone.' }),
+          h('p', { id: 'del-q', text: 'Delete \u201C' + (d.name || 'this recipe') + '\u201D? You can bring it back from \u201CRecently deleted\u201D on the Home page for 30 days.' }),
+          ui.deleteError ? h('p', { class: 'form-error', role: 'alert', text: ui.deleteError }) : null,
           h('div', { class: 'confirm-actions' },
-            h('button', { type: 'button', class: 'btn btn-danger', id: 'del-yes', text: 'Yes, delete it', onclick: function () {
-              var cat = originalCat || d.category;
-              state.recipes = state.recipes.filter(function (r) { return r.id !== d.id; });
-              savedToast('Recipe deleted');
-              draft = null; draftKey = null;
-              // Skip back past the deleted recipe's page when we know it was opened from its category.
-              if (editFromRecipe(d.id) && recipeBeforeFromCategory()) history.go(-2);
-              else replaceRoute('#/c/' + cat);
-            } }),
+            h('button', { type: 'button', class: 'btn btn-danger', id: 'del-yes', disabled: !!ui.deleting, onclick: function () {
+              if (ui.deleting) return;
+              var cat = originalCat || d.category, myKey = draftKey;
+              ui.deleting = true; ui.deleteError = '';
+              rerenderEdit(null);
+              store.remove(d.id).then(function (gone) {
+                var old = anyRecipe(d.id);
+                if (old) { old.deletedAt = gone.deletedAt || new Date().toISOString(); }
+                if (store.mode === 'remote') state.recipes = state.recipes.filter(function (r) { return r.id !== d.id; });
+                var kept = persist();
+                dropUnsaved();
+                if (draftKey !== myKey) return;
+                toast(kept || store.mode === 'remote' ? 'Recipe deleted' : 'Saved for now only');
+                draft = null; draftKey = null;
+                // Skip back past the deleted recipe's page when we know it was opened from its category.
+                if (editFromRecipe(d.id) && recipeBeforeFromCategory()) history.go(-2);
+                else replaceRoute('#/c/' + cat);
+              }, function (err) {
+                ui.deleting = false;
+                if (draftKey !== myKey) return;
+                if (err && err.kind === 'auth') { rerenderEdit(null); openPinSheet(function () { var y = document.getElementById('del-yes'); if (y) y.click(); }); return; }
+                ui.deleteError = 'Couldn\u2019t delete \u2014 check your internet and try again.';
+                rerenderEdit('del-yes');
+              });
+            } }, ui.deleting ? 'Deleting\u2026' : 'Yes, delete it'),
             h('button', { type: 'button', class: 'btn', text: 'No, keep it', onclick: function () { ui.confirmDelete = false; rerenderEdit('del-open'); } })
           )
         ));
@@ -1767,6 +2422,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     return h('div', null,
       h('a', { class: 'back-link', href: backHref, onclick: function (e) { e.preventDefault(); cancel(); } }, '← ' + (isNew ? (catBySlug(routeCat) ? catBySlug(routeCat).name : 'Back') : 'Back to recipe')),
       h('h1', { text: isNew ? 'New Recipe' : 'Edit Recipe' }),
+      ui.restored ? h('p', { class: 'restored-note', role: 'status', text: 'We kept the changes you hadn\u2019t saved yet.' }) : null,
+      cardSection,
       pasteSection,
       h('form', { novalidate: true, onsubmit: function (e) { e.preventDefault(); save(); } },
         h('section', { class: 'card', 'aria-label': 'About the recipe' },
@@ -1798,9 +2455,10 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
           } })
         ),
         dangerZone,
+        ui.saveError ? h('p', { class: 'save-error', id: 'save-error', role: 'alert', tabindex: '-1', text: ui.saveError }) : null,
         h('div', { class: 'save-bar' },
           h('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: cancel }),
-          h('button', { type: 'submit', class: 'btn btn-primary', text: 'Save' })
+          h('button', { type: 'submit', class: 'btn btn-primary', id: 'save-btn', disabled: !!ui.saving, text: ui.saving ? 'Saving\u2026' : 'Save' })
         )
       )
     );
@@ -1809,10 +2467,15 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
   document.getElementById('skip').addEventListener('click', function (e) { e.preventDefault(); main.focus(); });
 
   // ---------------- Start ----------------
-  state = loadState();
+  state = loadSaved();
+  if (!LOCAL_ONLY) {
+    loadState.loaded = !!state.fetchedAt;
+    if (!state.fetchedAt) state.recipes = [];   // never show sample recipes on the real site
+  }
   if (!storageWorks) setStorageNote('This device is not letting the recipe book save, so changes are only kept until this page is closed.');
   buildNav();
   render();
+  refreshFromServer();
 })();
 </script>
 </body>
