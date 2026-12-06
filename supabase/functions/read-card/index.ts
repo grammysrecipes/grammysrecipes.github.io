@@ -10,6 +10,7 @@
 //   SUPABASE_ANON_KEY or SUPABASE_PUBLISHABLE_KEY – provided by Supabase (used to check the caller's session)
 //   SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SECRET_KEY – provided by Supabase (rate-limit log only)
 //   ALLOWED_ORIGINS (optional)                – comma-separated extra origins, e.g. for local testing
+//   FAMILY_USER_ID (optional)                 – the family account's uid (defaults to the one below)
 //
 // Deploy:  supabase functions deploy read-card
 // The card photo is sent to Anthropic for reading and is not stored anywhere by this function.
@@ -19,6 +20,7 @@ const MAX_TOKENS = 2000;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const RATE_LIMIT_PER_HOUR = 30;
 const DEFAULT_ORIGINS = ['https://grammysrecipes.github.io'];
+const DEFAULT_FAMILY_USER_ID = 'ad4e068a-c928-40d8-8e14-58a8b71f3057';   // the one family account
 
 type Recipe = { name: string; servings: string; time: string; note: string; ingredients: string[]; steps: string[] };
 
@@ -206,6 +208,7 @@ export async function handler(req: Request): Promise<Response> {
 
     const userId = await signedInUser(req.headers.get('authorization') || '');
     if (!userId) return fail(origin, 401, 'auth', 'Please enter the family PIN first.');
+    if (userId !== (env('FAMILY_USER_ID') || DEFAULT_FAMILY_USER_ID)) return fail(origin, 403, 'not_family', 'Only the family account can use the card reader.');
 
     const length = Number(req.headers.get('content-length') || '0');
     if (length > MAX_IMAGE_BYTES * 1.4 + 1024) return fail(origin, 413, 'too_big', 'That photo is too big. Please try a smaller one.');
