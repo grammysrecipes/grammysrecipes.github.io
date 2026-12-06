@@ -16,8 +16,7 @@ create table if not exists public.recipes (
 alter table public.recipes enable row level security;
 
 drop policy if exists "Anyone can read recipes" on public.recipes;
-create policy "Anyone can read recipes" on public.recipes
-  for select to anon, authenticated using (true);
+-- (Read rules live in t8b_hardening.sql: visitors see only non-deleted recipes.)
 
 drop policy if exists "Family can add recipes" on public.recipes;
 create policy "Family can add recipes" on public.recipes
