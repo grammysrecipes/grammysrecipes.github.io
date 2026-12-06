@@ -6,11 +6,14 @@
 <meta name="theme-color" content="#9B3D3A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Grammy's Recipes">
+<meta name="apple-mobile-web-app-title" content="Recipes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBF7F2'/%3E%3Cpath fill='%239B3D3A' d='M32 54S12 41.7 6.4 29.5C2.4 20.4 8 10 17.9 10c5.6 0 9.6 3.2 11.7 6.9h4.8C36.5 13.2 40.5 10 46.1 10 56 10 61.6 20.4 57.6 29.5 52 41.7 32 54 32 54z'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23FBF7F2'/%3E%3Cpath fill='%239B3D3A' d='M90 144S38 112 24 80C14 57 28 30 54 30c14 0 24 8 30 18h12c6-10 16-18 30-18 26 0 40 27 30 50-14 32-66 64-66 64z'/%3E%3C/svg%3E">
-<title>Grammy's Recipe Book</title>
+<meta name="application-name" content="Grammy's Recipes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>Grammy's Recipes</title>
 <style>
 :root {
   --red: #9B3D3A;
@@ -25,10 +28,9 @@
   --radius: 18px;
   --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 20px;
+  font-size: 23px;
+  --nav-h: calc(72px + env(safe-area-inset-bottom));
 }
-html.size-1 { font-size: 23px; }
-html.size-2 { font-size: 26px; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -55,7 +57,7 @@ a { color: var(--red-dark); }
 
 .skip:focus { position: fixed !important; left: 10px; top: 10px; width: auto; height: auto; clip: auto; margin: 0; padding: 14px 18px; background: #fff; color: var(--red-dark); z-index: 300; border-radius: 12px; font-weight: 700; }
 
-/* ---------- Header (gingham + stitching; fixed px so it never breaks at large text) ---------- */
+/* ---------- Header (gingham + stitching) ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 20;
   background-color: var(--red);
@@ -74,33 +76,16 @@ a { color: var(--red-dark); }
 }
 .header-inner {
   max-width: 900px; margin: 0 auto;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
 }
 .brand {
   display: flex; align-items: center; gap: 8px;
   color: #fff; text-decoration: none;
-  font-family: var(--serif); font-weight: 700; font-size: 19px; line-height: 1.15;
-  min-height: 56px; text-shadow: 0 1px 2px rgba(0,0,0,.35);
+  font-family: var(--serif); font-weight: 700; font-size: 22px; line-height: 1.15; letter-spacing: .01em;
+  min-height: 52px; padding: 0 10px; text-shadow: 0 1px 2px rgba(0,0,0,.35);
 }
 .brand svg { flex: none; width: 26px; height: 26px; }
 .site-header :focus-visible { outline-color: #FFE08A; }
-.size-toggle {
-  display: flex; gap: 4px; padding: 4px;
-  background: rgba(60, 20, 18, .35); border-radius: 16px;
-}
-.size-toggle button {
-  font-family: var(--serif); font-weight: 700;
-  min-width: 50px; min-height: 56px; padding: 0 6px;
-  border: 0; border-radius: 12px; cursor: pointer;
-  background: transparent; color: #fff; line-height: 1;
-}
-.size-toggle button:nth-child(1) { font-size: 18px; }
-.size-toggle button:nth-child(2) { font-size: 22px; }
-.size-toggle button:nth-child(3) { font-size: 26px; }
-.size-toggle button[aria-pressed="true"] {
-  background: #fff; color: var(--red-dark);
-  box-shadow: inset 0 -4px 0 var(--red-dark);
-}
 
 /* ---------- Notes, toast ---------- */
 .storage-note {
@@ -110,16 +95,18 @@ a { color: var(--red-dark); }
 }
 .storage-note[hidden] { display: none; }
 .toast {
-  position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom));
+  position: fixed; left: 50%; bottom: calc(var(--nav-h) + 14px);
   transform: translateX(-50%) translateY(20px);
   background: var(--ink); color: #fff; padding: 14px 24px; border-radius: 999px;
   font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
   z-index: 200; width: max-content; max-width: 90vw; text-align: center;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+body.editing .toast { bottom: calc(104px + env(safe-area-inset-bottom)); }
 
 /* ---------- Layout ---------- */
-main { max-width: 900px; margin: 0 auto; padding: 20px 16px 120px; }
+main { max-width: 900px; margin: 0 auto; padding: 20px 16px calc(var(--nav-h) + 36px); }
+body.editing main { padding-bottom: 32px; }
 main:focus { outline: none; }
 .card {
   background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -154,30 +141,22 @@ main:focus { outline: none; }
 .back-link:hover { background: var(--tint); }
 
 /* ---------- Home ---------- */
-.home-hero { text-align: center; padding: 10px 0 4px; }
-.home-hero h1 { font-size: 1.8rem; }
-.home-hero p { margin: 6px 0 0; color: var(--muted); font-family: var(--serif); font-style: italic; font-size: 1.05rem; }
-.ornament { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px auto 4px; color: var(--red); max-width: 260px; }
-.ornament::before, .ornament::after { content: ""; flex: 1; border-top: 2px solid var(--line); }
-.ornament svg { width: 22px; height: 22px; }
-.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
-@media (min-width: 600px) { .cat-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; } }
+.home-hero { text-align: center; padding: 8px 0 2px; }
+.home-hero h1 { font-size: 1.75rem; }
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+@media (min-width: 600px) { .cat-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
 .cat-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  min-height: 150px; padding: 16px 8px;
-  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
-  border: 2px solid transparent; text-decoration: none; color: var(--ink); text-align: center;
-  position: relative; overflow: hidden;
+  min-height: 148px; padding: 16px 6px;
+  background: var(--card); border-radius: var(--radius);
+  border: 1.5px solid #E8D9D3; text-decoration: none; color: var(--ink); text-align: center;
+  transition: border-color .15s, background-color .15s;
 }
-.cat-btn::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--tint); }
 .cat-btn:hover { border-color: var(--red); }
-.cat-emoji { font-size: 2.6rem; line-height: 1.15; }
-.cat-name { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; line-height: 1.2; overflow-wrap: normal; word-break: normal; }
-html.size-1 .cat-name { font-size: 1.05rem; }
-html.size-2 .cat-name { font-size: .95rem; }
-html.size-2 .cat-btn { padding-left: 4px; padding-right: 4px; }
-.cat-count { font-size: .85rem; color: var(--muted); }
-.home-foot { text-align: center; margin-top: 36px; }
+.cat-btn:active { background: #FDF8F6; }
+.cat-emoji { font-size: 2.5rem; line-height: 1.15; }
+.cat-name { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; line-height: 1.2; overflow-wrap: normal; word-break: normal; }
+.cat-count { font-size: .8rem; color: var(--muted); }
 .confirm-panel {
   margin-top: 16px; padding: 18px; border-radius: var(--radius);
   background: #FFF4F2; border: 2px solid var(--red); text-align: left;
@@ -203,14 +182,7 @@ html.size-2 .cat-btn { padding-left: 4px; padding-right: 4px; }
   font-family: var(--serif); font-weight: 700; font-size: 1.05rem; line-height: 1.25;
   padding: 10px 12px 14px; min-height: 56px; overflow-wrap: anywhere;
 }
-.tile-add {
-  align-items: center; justify-content: center; text-align: center; gap: 6px;
-  min-height: 200px; background: transparent; box-shadow: none;
-  border: 3px dashed var(--red); color: var(--red-dark); padding: 12px;
-}
-.tile-add:hover { background: var(--tint); }
-.tile-add .plus { font-size: 2.6rem; line-height: 1; font-weight: 400; }
-.tile-add .tile-name { padding: 0; min-height: 0; color: var(--red-dark); }
+.empty-cat { grid-column: 1 / -1; margin: 0; padding: 24px 18px; text-align: center; color: var(--muted); background: #fff; border-radius: var(--radius); border: 1.5px dashed #E0CBC4; }
 
 /* ---------- Placeholder art ---------- */
 .ph {
@@ -232,29 +204,6 @@ html.size-2 .cat-btn { padding-left: 4px; padding-right: 4px; }
 .chip { background: var(--tint); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: .9rem; }
 .edit-top { margin-top: 16px; }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-.index-card {
-  background:
-    repeating-linear-gradient(#fff 0 34px, #DCE7F2 34px 36px);
-  border-top: 6px solid var(--red);
-  position: relative;
-}
-.index-card h2 { background: #fff; display: inline-block; padding-right: 8px; }
-.card-thumb-btn {
-  display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer;
-  border-radius: 12px; overflow: hidden; position: relative; font: inherit; color: inherit;
-}
-.card-thumb-btn img { width: 100%; max-height: 340px; object-fit: cover; object-position: top; border-radius: 12px; border: 1px solid var(--line); }
-.card-thumb-btn .hint {
-  position: absolute; left: 10px; right: 10px; bottom: 10px;
-  background: rgba(58, 46, 42, .85); color: #fff; border-radius: 10px; padding: 10px; font-weight: 700; text-align: center;
-}
-.dashed-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%;
-  min-height: 120px; padding: 16px; border: 3px dashed var(--red); border-radius: 14px;
-  background: rgba(255,255,255,.92); color: var(--red-dark); font: inherit; font-weight: 700; cursor: pointer;
-}
-.dashed-btn:hover { background: var(--tint); }
-.dashed-btn .big { font-size: 2rem; line-height: 1; }
 .ing-list, .step-list { list-style: none; margin: 0; padding: 0; }
 .ing-list li + li { border-top: 1px solid var(--line); }
 .ing-row { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 4px; cursor: pointer; }
@@ -306,7 +255,6 @@ input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--red
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .two-col .field { margin-top: 18px; }
 @media (max-width: 519px) { .two-col { grid-template-columns: 1fr; gap: 0; } }
-html.size-2 .two-col { grid-template-columns: 1fr; gap: 0; }
 .edit-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
 .edit-row > input, .edit-row > textarea { flex: 1; min-width: 0; }
 .step-edit { border: 2px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 12px; }
@@ -333,28 +281,6 @@ html.size-2 .two-col { grid-template-columns: 1fr; gap: 0; }
 }
 .save-bar .btn { flex: 1; min-height: 64px; font-size: 1.1rem; }
 .danger-zone { margin-top: 30px; text-align: center; }
-
-/* ---------- Full-screen viewer ---------- */
-.viewer {
-  position: fixed; inset: 0; z-index: 100; background: #211916;
-  display: flex; flex-direction: column;
-}
-.viewer-bar {
-  display: flex; gap: 8px; align-items: center; justify-content: space-between;
-  padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top));
-  background: #2E2420;
-}
-.viewer-bar .btn { min-height: 60px; }
-.viewer-close { font-size: 1.15rem; padding: 0 1.3em; }
-.viewer-zoom { display: flex; gap: 8px; }
-.viewer-zoom .btn { min-width: 60px; padding: 0 .6em; font-size: 1.3rem; }
-.viewer-stage {
-  flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y pinch-zoom;
-  display: flex; align-items: flex-start; justify-content: flex-start; /* flex-start so every edge stays scrollable when zoomed */
-}
-.viewer-stage img { flex: none; width: 100%; max-width: none; height: auto; margin: auto; }
-.viewer-hint { color: #F2E6DF; text-align: center; font-size: .85rem; padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 
 /* ---------- Paste a recipe ---------- */
 .paste-open {
@@ -443,57 +369,49 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
 .search-empty-title { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; margin: 0; overflow-wrap: anywhere; }
 .search-empty .subtle { margin: 6px 0 16px; }
 
-/* ---------- Add to Home Screen ---------- */
-.a2hs { margin-top: 30px; text-align: center; }
-.a2hs-btn {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 56px; max-width: 100%;
-  padding: 10px 20px; border-radius: 999px; cursor: pointer; text-align: left;
-  font: inherit; font-size: min(.9rem, 19px); line-height: 1.3; font-weight: 600; color: var(--red-dark);
-  background: var(--tint); border: 2px solid transparent;
-}
-.a2hs-btn:hover { border-color: #E0BDB6; }
-.a2hs-icon { font-size: 1.25rem; line-height: 1; }
-.a2hs-dismiss {
-  display: block; margin: 2px auto 0; min-height: 56px; padding: 8px 16px; border: 0; background: none; cursor: pointer;
-  font: inherit; font-size: min(.8rem, 17px); color: var(--muted); text-decoration: underline;
-}
-.a2hs + .home-foot { margin-top: 18px; }
-.a2hs-backdrop {
-  position: fixed; inset: 0; z-index: 120; background: rgba(33, 25, 22, 0); display: flex; align-items: flex-end; justify-content: center;
-  transition: background-color .25s ease;
-}
-.a2hs-backdrop.open { background: rgba(33, 25, 22, .45); }
-.a2hs-sheet {
-  width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  background: var(--cream); border-radius: 26px 26px 0 0; box-shadow: 0 -8px 30px rgba(33, 25, 22, .25);
-  padding: 10px 20px 0;
-  transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .8, .2, 1);
-}
-.a2hs-backdrop.open .a2hs-sheet { transform: translateY(0); }
-.a2hs-handle { width: 48px; height: 5px; border-radius: 3px; background: #D8C8BE; margin: 0 auto 10px; }
-.a2hs-sheet h2 { font-size: 1.3rem; }
-.a2hs-lead { margin: 2px 0 4px; color: var(--muted); font-size: .95rem; }
-.a2hs-sub { font-family: var(--sans); font-size: .95rem; color: var(--muted); margin: 14px 0 0; }
-.a2hs-sub-2 { margin-top: 22px; }
-.a2hs-note { background: #FFF6DC; border: 2px solid #E9CF86; border-radius: 12px; padding: 10px 14px; font-size: .9rem; margin: 10px 0 0; }
-.a2hs-steps { list-style: none; margin: 10px 0 0; padding: 0; }
-.a2hs-step { display: flex; gap: 14px; align-items: flex-start; background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 12px 14px; margin-top: 8px; }
-.a2hs-num { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--red); color: #fff; font-family: var(--serif); font-weight: 700; display: grid; place-content: center; }
-.a2hs-step-body { flex: 1; min-width: 0; }
-.a2hs-step-body p { margin: 0; line-height: 1.45; }
-.a2hs-icons { display: flex; gap: 10px; margin-top: 8px; }
-.a2hs-icon-chip { display: grid; place-content: center; width: 46px; height: 46px; border-radius: 14px; background: #F2EEEA; border: 1px solid var(--line); }
-.step-icon-svg { width: 30px; height: 30px; }
-.a2hs-foot {
-  position: sticky; bottom: 0; z-index: 1; margin: 0 -20px; padding: 14px 20px; padding-bottom: max(14px, env(safe-area-inset-bottom));
-  background: linear-gradient(rgba(251, 247, 242, 0), var(--cream) 14px);
-}
-.a2hs-got { width: 100%; min-height: 60px; font-size: 1.15rem; box-shadow: 0 4px 12px rgba(126, 47, 45, .25); }
-.a2hs-arrow { display: flex; flex-direction: column; align-items: center; margin-top: 6px; color: var(--red-dark); font-size: min(.85rem, 16px); font-weight: 600; text-align: center; }
-.a2hs-arrow-glyph { font-size: min(2rem, 30px); line-height: 1; animation: a2hs-bob 1.4s ease-in-out infinite; }
-@keyframes a2hs-bob { 0%, 100% { transform: translateY(0); opacity: .75; } 50% { transform: translateY(8px); opacity: 1; } }
+/* ---------- Search screen ---------- */
+.screen-title { font-size: 1.75rem; margin-top: 6px; }
+.search-hint { margin: 22px 6px 0; color: var(--muted); text-align: center; font-size: .95rem; }
 
-@media (prefers-reduced-motion: reduce) { .a2hs-arrow-glyph { animation: none; } .a2hs-sheet, .a2hs-backdrop { transition: none; } }
+/* ---------- Category field ---------- */
+.field-first { margin-top: 0; }
+select.cat-select {
+  min-height: 60px; font-weight: 600; cursor: pointer;
+  -webkit-appearance: none; appearance: none; padding-right: 52px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239B3D3A' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center / 24px 24px;
+}
+select.cat-select.is-empty { color: #7D6C65; font-weight: 400; }
+select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
+
+/* ---------- Bottom navigation ---------- */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; justify-content: center;
+  background: rgba(255, 255, 255, .97);
+  border-top: 1px solid #E8D9D3;
+  box-shadow: 0 -4px 18px rgba(58, 46, 42, .07);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .bottom-nav { background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
+}
+.bottom-nav[hidden] { display: none; }
+.nav-item {
+  flex: 1; max-width: 220px; min-height: 72px; padding: 8px 4px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: #6E5D57; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  font-size: 15px; font-weight: 600; line-height: 1.1; position: relative;
+}
+.nav-icon { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.nav-item:active .nav-icon { transform: scale(.92); }
+.nav-item[aria-current="page"] { color: var(--red); font-weight: 700; }
+.nav-item[aria-current="page"] .nav-icon { stroke-width: 2.5; }
+.nav-item[aria-current="page"]::before {
+  content: ""; position: absolute; top: 0; left: 50%; width: 36px; height: 4px; margin-left: -18px;
+  border-radius: 0 0 4px 4px; background: var(--red);
+}
+.nav-item:focus-visible { outline-offset: -4px; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -501,20 +419,16 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
 <a class="visually-hidden skip" href="#main" id="skip">Skip to main content</a>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="#/" aria-label="Grammy's Recipe Book, home">
+    <a class="brand" href="#/" aria-label="Grammy's Recipes, home">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.6h1.8c.8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
-      <span>Grammy's<br>Recipe Book</span>
+      <span>Grammy's Recipes</span>
     </a>
-    <div class="size-toggle" role="group" aria-label="Text size">
-      <button type="button" data-size="0" aria-label="Normal text">A</button>
-      <button type="button" data-size="1" aria-label="Large text">A+</button>
-      <button type="button" data-size="2" aria-label="Largest text">A++</button>
-    </div>
   </div>
 </header>
 <p class="storage-note" id="storage-note" role="status" hidden></p>
 <main id="main" tabindex="-1"></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<nav class="bottom-nav" id="bottom-nav" aria-label="Main"></nav>
 
 <script id="recipe-scale">
 /* scaleIngredient(text, factor): scales the leading amount of an ingredient line for display, and keeps the
@@ -800,11 +714,11 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
     { slug: 'dinner',     name: 'Dinner',     emoji: '🍗', colors: ['#F2C4A8', '#C9705A'] },
     { slug: 'appetizers', name: 'Appetizers', emoji: '🧀', colors: ['#F8E3A6', '#E0A85A'] },
     { slug: 'dessert',    name: 'Dessert',    emoji: '🥧', colors: ['#F6D2C4', '#D58A7A'] },
-    { slug: 'drinks',     name: 'Drinks',     emoji: '🍋', colors: ['#F7EBB0', '#DDB55E'] },
+    { slug: 'drinks',     name: 'Drinks',     emoji: '🍸', colors: ['#F7EBB0', '#DDB55E'] },
     { slug: 'salads',     name: 'Salads',     emoji: '🥗', colors: ['#E4E7BE', '#A9AE6E'] },
     { slug: 'soups',      name: 'Soups',      emoji: '🍲', colors: ['#F4D3B0', '#C98557'] }
   ];
-  var SIZE_CLASSES = ['', 'size-1', 'size-2'];
+  var NO_CATEGORY = { slug: '', name: 'Recipe', emoji: '\uD83C\uDF7D\uFE0F', colors: ['#F3E3E0', '#D9A79B'] };
 
   function catBySlug(slug) {
     for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].slug === slug) return CATEGORIES[i];
@@ -908,7 +822,7 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
   var storageWorks = true;
   var state = null;
 
-  function freshState() { return { version: 1, settings: { textSize: 0 }, recipes: seedRecipes() }; }
+  function freshState() { return { version: 1, recipes: seedRecipes() }; }
 
   function isValidState(d) { return d && typeof d === 'object' && Array.isArray(d.recipes); }
 
@@ -955,10 +869,7 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
         updatedAt: str(r.updatedAt)
       };
     });
-    var size = d.settings && typeof d.settings === 'object' ? d.settings.textSize | 0 : 0;
-    if (size < 0 || size > 2) size = 0;
-    var dismissed = !!(d.settings && typeof d.settings === 'object' && d.settings.a2hsDismissed === true);
-    return { version: 1, settings: { textSize: size, a2hsDismissed: dismissed }, recipes: recipes };
+    return { version: 1, recipes: recipes };
   }
 
   function savedToast(msg) { toast(persist() ? msg : 'Saved for now only'); }
@@ -1007,18 +918,6 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
     if (kid === null || kid === undefined || kid === false) return;
     if (Array.isArray(kid)) { kid.forEach(function (k) { append(el, k); }); return; }
     el.appendChild(typeof kid === 'string' || typeof kid === 'number' ? document.createTextNode(String(kid)) : kid);
-  }
-  var HEART_PATH = 'M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.6h1.8c.8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z';
-  function heart() {
-    var ns = 'http://www.w3.org/2000/svg';
-    var svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('aria-hidden', 'true');
-    var p = document.createElementNS(ns, 'path');
-    p.setAttribute('d', HEART_PATH);
-    p.setAttribute('fill', 'currentColor');
-    svg.appendChild(p);
-    return svg;
   }
   function uid(prefix) { return (prefix || 'r') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function oneLine(v) { return String(v || '').replace(/\s*[\r\n]+\s*/g, ' ').trim(); }
@@ -1100,25 +999,6 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
     return input;
   }
 
-  // ---------------- Text size ----------------
-  function applyTextSize() {
-    var s = (state.settings && state.settings.textSize) | 0;
-    if (s < 0 || s > 2) s = 0;
-    var root = document.documentElement;
-    root.classList.remove('size-1', 'size-2');
-    if (SIZE_CLASSES[s]) root.classList.add(SIZE_CLASSES[s]);
-    var btns = document.querySelectorAll('.size-toggle button');
-    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', String(+btns[i].getAttribute('data-size') === s));
-  }
-  document.querySelector('.size-toggle').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-size]');
-    if (!b) return;
-    state.settings.textSize = +b.getAttribute('data-size');
-    applyTextSize();
-    autosizeAll(main);
-    persist();
-  });
-
   // ---------------- Routing ----------------
   var main = document.getElementById('main');
   var lastScreenKey = null;
@@ -1144,7 +1024,7 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
   }
   function cameFrom() { return (curState && curState.cameFrom) || ''; }
   function editFromRecipe(id) { return cameFrom() === 'r:' + id && canGoBack(1); }
-  function newFromCategory(cat) { return cameFrom() === 'c:' + cat && canGoBack(1); }
+  function cameFromApp() { return !!cameFrom() && canGoBack(1); }
   // On the edit screen: was the recipe page before us itself opened from a category (or the Add screen it replaced)?
   function recipeBeforeFromCategory() {
     var p = (curState && curState.prevCameFrom) || '';
@@ -1164,10 +1044,10 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
     }
     if (parts[0] === 'r' && parts[1]) {
       if (parts[2] === 'edit') return { name: 'edit', id: parts[1], key: 'e:' + parts[1] };
-      if (parts[2] === 'card') return { name: 'card', id: parts[1], key: 'r:' + parts[1] };
       return { name: 'recipe', id: parts[1], key: 'r:' + parts[1] };
     }
-    if (parts[0] === 'home-screen') return { name: 'install', key: 'home' };
+    if (parts[0] === 'new') return { name: 'new', cat: '', key: 'new:' };
+    if (parts[0] === 'search') return { name: 'search', key: 'search' };
     return { name: 'home', key: 'home' };
   }
 
@@ -1185,75 +1065,45 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
     trackHistory();
     if (newScreen) ui = {};
     if (route.name !== 'edit' && route.name !== 'new') { draft = null; draftKey = null; }
-    if (route.name === 'recipe') lastViewerFromRecipe = false;
-    closeViewer();
-    closeInstallSheet();
 
     var view;
     if (route.name === 'category') view = viewCategory(route.cat);
-    else if (route.name === 'recipe' || route.name === 'card') view = viewRecipe(route.id);
-    else if (route.name === 'edit') view = viewEdit(route);
-    else if (route.name === 'new') view = viewEdit(route);
+    else if (route.name === 'recipe') view = viewRecipe(route.id);
+    else if (route.name === 'edit' || route.name === 'new') view = viewEdit(route);
+    else if (route.name === 'search') view = viewSearch();
     else view = viewHome();
 
     main.replaceChildren(view);
-    if (route.name === 'card') openViewer(route.id);
-    if (route.name === 'install') openInstallSheet();
     autosizeAll(main);
+    updateNav(route);
 
     if (newScreen && !keepScroll) {
       window.scrollTo(0, 0);
-      var h1 = main.querySelector('h1');
-      if (h1 && lastScreenKey !== null) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
+      var first = route.name === 'search' ? document.getElementById('search-input') : main.querySelector('h1');
+      if (first && (lastScreenKey !== null || route.name === 'search')) {
+        if (first.tagName === 'H1') first.setAttribute('tabindex', '-1');
+        first.focus({ preventScroll: true });
+      }
     }
     lastScreenKey = route.key;
-    var titleBits = { home: '', category: (catBySlug(route.cat) || {}).name };
+    lastRenderedHash = location.hash;
+    var titleBits = { category: (catBySlug(route.cat) || {}).name, search: 'Search', 'new': 'New Recipe' };
     var r = route.id ? findRecipe(route.id) : null;
-    document.title = (r ? r.name + ' · ' : titleBits[route.name] ? titleBits[route.name] + ' · ' : '') + 'Grammy\'s Recipe Book';
+    document.title = (r ? r.name + ' \u00B7 ' : titleBits[route.name] ? titleBits[route.name] + ' \u00B7 ' : '') + 'Grammy\'s Recipes';
   }
-  window.addEventListener('hashchange', function () { render(); });
+  var lastRenderedHash = null;
+  window.addEventListener('hashchange', function () {
+    // A nav tap may already have drawn this screen (so the search box could take focus inside the tap).
+    if (location.hash === lastRenderedHash && parseRoute().key === lastScreenKey && history.state && typeof history.state.grbIdx === 'number') return;
+    render();
+  });
 
   // ---------------- Views: Home ----------------
   function viewHome() {
-
-    var foot = h('div', { class: 'home-foot' });
-    if (ui.confirmReset) {
-      foot.appendChild(h('div', { class: 'confirm-panel', role: 'group', 'aria-labelledby': 'reset-q' },
-        h('p', { id: 'reset-q', text: 'Put back the sample recipes? This removes every recipe, photo and check mark you have added on this device.' }),
-        h('div', { class: 'confirm-actions' },
-          h('button', { type: 'button', class: 'btn btn-danger', id: 'reset-yes', text: 'Yes, reset', onclick: function () {
-            var keep = state.settings;
-            state = freshState();
-            state.settings.textSize = keep.textSize;
-            state.settings.a2hsDismissed = !!keep.a2hsDismissed;
-            ui.confirmReset = false;
-            render({ keepScroll: true });
-            savedToast('Sample recipes are back');
-          } }),
-          h('button', { type: 'button', class: 'btn', text: 'No, keep mine', onclick: function () {
-            ui.confirmReset = false; render({ keepScroll: true });
-            var b = document.getElementById('reset-open'); if (b) b.focus();
-          } })
-        )
-      ));
-    } else {
-      foot.appendChild(h('button', { type: 'button', class: 'btn btn-quiet', id: 'reset-open', text: 'Reset to sample recipes', onclick: function () {
-        ui.confirmReset = true; render({ keepScroll: true });
-        var y = document.getElementById('reset-yes'); if (y) y.focus();
-      } }));
-    }
-
-    var orn = h('div', { class: 'ornament' }, heart());
     return h('div', null,
-      h('div', { class: 'home-hero' },
-        h('h1', { text: 'Grammy\'s Recipe Book' }),
-        h('p', { text: 'Favorites from Grammy\'s kitchen, made with love and meant for sharing.' }),
-        orn
-      ),
-      searchBox(),
-      homeResults(),
-      installHelper(),
-      foot
+      h('div', { class: 'home-hero' }, h('h1', { text: 'Grammy\'s Recipes' })),
+      h('h2', { class: 'visually-hidden', text: 'Recipe categories' }),
+      categoryGrid()
     );
   }
 
@@ -1284,10 +1134,7 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
         h('span', { class: 'tile-name', text: r.name })
       );
     });
-    tiles.push(h('a', { class: 'tile tile-add', href: '#/c/' + slug + '/new' },
-      h('span', { class: 'plus', 'aria-hidden': 'true', text: '+' }),
-      h('span', { class: 'tile-name', text: 'Add a Recipe' })
-    ));
+    if (!list.length) tiles = [h('p', { class: 'empty-cat', text: 'No recipes here yet. Tap \u201CNew Recipe\u201D below to add one.' })];
     return h('div', null,
       backLink('#/', 'Home'),
       h('div', { class: 'page-title' },
@@ -1328,29 +1175,6 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
     if (!r) return notFound('That recipe may have been deleted.');
     var c = catBySlug(r.category) || CATEGORIES[0];
     var dish = safeImg(r.dishImage);
-    var cardImg = safeImg(r.cardImage);
-
-    // Recipe card section
-    var cardStatus = h('p', { class: 'photo-status', role: 'status' });
-    var cardFile = photoInput(function (file) {
-      cardStatus.className = 'photo-status';
-      cardStatus.textContent = 'Getting the photo ready…';
-      processImage(file).then(function (url) {
-        r.cardImage = url; r.updatedAt = new Date().toISOString();
-        render({ keepScroll: true });
-        savedToast('Recipe card photo added');
-      }, function (err) {
-        cardStatus.className = 'photo-status err';
-        cardStatus.textContent = err.message;
-      });
-    });
-    var cardBody = cardImg
-      ? h('button', { type: 'button', class: 'card-thumb-btn', onclick: function () { lastViewerFromRecipe = true; go('#/r/' + encodeURIComponent(r.id) + '/card'); } },
-          h('img', { src: cardImg, alt: 'Grammy\'s handwritten recipe card for ' + r.name }),
-          h('span', { class: 'hint', text: 'Tap to see it big' }))
-      : h('button', { type: 'button', class: 'dashed-btn', onclick: function () { cardFile.click(); } },
-          h('span', { class: 'big', 'aria-hidden': 'true', text: '📷' }),
-          h('span', { text: 'Add a photo of the recipe card' }));
 
     // Ingredients
     var anyChecked = r.ingredients.some(function (i) { return i.checked && !isSubhead(i.text); });
@@ -1391,10 +1215,6 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
         h('div', { class: 'edit-top' },
           h('button', { type: 'button', class: 'btn btn-primary btn-block', onclick: function () { go('#/r/' + encodeURIComponent(r.id) + '/edit'); } }, '✎ Edit this recipe'))
       ),
-      h('section', { class: 'card index-card', 'aria-labelledby': 'card-h' },
-        h('div', { class: 'section-head' }, h('h2', { id: 'card-h', text: 'Grammy\'s Recipe Card' })),
-        cardBody, cardFile, cardStatus
-      ),
       h('section', { class: 'card', 'aria-labelledby': 'ing-h' },
         h('div', { class: 'section-head' },
           h('h2', { id: 'ing-h', tabindex: '-1', text: 'Ingredients' }),
@@ -1418,10 +1238,8 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
     );
   }
 
-  // ---------------- Full-screen recipe card viewer ----------------
-  var viewerEl = null, viewerKeyHandler = null;
-  // ---------------- Search (T4) ----------------
-  var homeSearch = '';          // survives going into a recipe and back; cleared on fresh load
+  // ---------------- Search screen ----------------
+  var searchQuery = '';          // survives going into a recipe and back; cleared on fresh load
   var searchTimer = null;
   function norm(s) {
     var t = String(s || '');
@@ -1467,251 +1285,118 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
       );
     }));
   }
-  function homeResults() {
-    var q = homeSearch.trim();
-    if (!norm(q)) return h('div', { id: 'home-results' }, h('h2', { class: 'visually-hidden', text: 'Recipe categories' }), categoryGrid());
+  function searchResults() {
+    var q = searchQuery.trim();
+    if (!norm(q)) {
+      return h('div', { id: 'search-results' },
+        h('p', { class: 'search-hint', text: 'Type a recipe name or an ingredient, like \u201Cpie\u201D or \u201Cbuttermilk\u201D.' }));
+    }
     var found = searchRecipes(q);
     if (!found.length) {
-      return h('div', { id: 'home-results' },
+      return h('div', { id: 'search-results' },
         h('div', { class: 'search-empty' },
-          h('p', { class: 'search-empty-title' }, 'No recipes found for “' + q + '”'),
-          h('p', { class: 'subtle', text: 'Try a shorter word, like “pie” or “chicken”.' }),
+          h('p', { class: 'search-empty-title' }, 'No recipes found for \u201C' + q + '\u201D'),
+          h('p', { class: 'subtle', text: 'Try a shorter word, like \u201Cpie\u201D or \u201Cchicken\u201D.' }),
           h('button', { type: 'button', class: 'btn', id: 'search-clear-big', text: 'Clear search', onclick: function () { clearSearch(); } })));
     }
-    return h('div', { id: 'home-results' },
+    return h('div', { id: 'search-results' },
       h('h2', { class: 'search-count', text: found.length === 1 ? '1 recipe found' : found.length + ' recipes found' }),
       h('div', { class: 'tile-grid' }, found.map(function (r) { return recipeTile(r, true); })));
   }
   function refreshResults() {
-    var old = document.getElementById('home-results');
-    if (old) old.replaceWith(homeResults());
+    var old = document.getElementById('search-results');
+    if (old) old.replaceWith(searchResults());
     var x = document.getElementById('search-x');
-    if (x) x.hidden = !homeSearch;
+    if (x) x.hidden = !searchQuery;
     var live = document.getElementById('search-live');
     if (live) {
-      var q = homeSearch.trim();
+      var q = searchQuery.trim();
       live.textContent = !norm(q) ? '' : (function (n) { return n ? (n === 1 ? '1 recipe found' : n + ' recipes found') : 'No recipes found'; })(searchRecipes(q).length);
     }
   }
   function clearSearch() {
     clearTimeout(searchTimer);
-    homeSearch = '';
-    var input = document.getElementById('home-search');
+    searchQuery = '';
+    var input = document.getElementById('search-input');
     if (input) input.value = '';
     refreshResults();
     if (input) input.focus();
   }
+  function svg(viewBox, cls, parts) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var el = document.createElementNS(ns, 'svg');
+    el.setAttribute('viewBox', viewBox); el.setAttribute('aria-hidden', 'true'); el.setAttribute('focusable', 'false');
+    if (cls) el.setAttribute('class', cls);
+    parts.forEach(function (pt) {
+      var c = document.createElementNS(ns, pt[0]);
+      Object.keys(pt[1]).forEach(function (k) { c.setAttribute(k, pt[1][k]); });
+      el.appendChild(c);
+    });
+    return el;
+  }
+  var ICON_SEARCH = [['circle', { cx: '10.5', cy: '10.5', r: '6.5' }], ['path', { d: 'M15.5 15.5 21 21' }]];
+  var ICON_HOME = [['path', { d: 'M3.5 11.2 12 4l8.5 7.2' }], ['path', { d: 'M6 9.6V20h4.5v-5.5h3V20H18V9.6' }]];
+  var ICON_PLUS = [['circle', { cx: '12', cy: '12', r: '9' }], ['path', { d: 'M12 8v8M8 12h8' }]];
   function searchBox() {
-    var input = h('input', { type: 'search', id: 'home-search', class: 'search-input', value: homeSearch,
-      placeholder: 'Search recipes…', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search',
+    var input = h('input', { type: 'search', id: 'search-input', class: 'search-input', value: searchQuery,
+      placeholder: 'Search recipes\u2026', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search',
       'aria-label': 'Search recipes by name or ingredient',
       oninput: function (e) {
         var v = e.target.value;
         var x = document.getElementById('search-x'); if (x) x.hidden = !v;
         clearTimeout(searchTimer);
-        searchTimer = setTimeout(function () { homeSearch = v; refreshResults(); }, 150);
+        searchTimer = setTimeout(function () { searchQuery = v; refreshResults(); }, 150);
       },
       onkeydown: function (e) {
         if (e.key === 'Escape' && e.target.value) { e.preventDefault(); clearSearch(); }
-        if (e.key === 'Enter') { e.preventDefault(); clearTimeout(searchTimer); homeSearch = e.target.value; refreshResults(); e.target.blur(); }
+        if (e.key === 'Enter') { e.preventDefault(); clearTimeout(searchTimer); searchQuery = e.target.value; refreshResults(); e.target.blur(); }
       } });
-    var ns = 'http://www.w3.org/2000/svg';
-    var icon = document.createElementNS(ns, 'svg');
-    icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('aria-hidden', 'true'); icon.setAttribute('class', 'search-icon');
-    var c1 = document.createElementNS(ns, 'circle'); c1.setAttribute('cx', '10.5'); c1.setAttribute('cy', '10.5'); c1.setAttribute('r', '6.5');
-    var l1 = document.createElementNS(ns, 'path'); l1.setAttribute('d', 'M15.5 15.5 21 21');
-    icon.appendChild(c1); icon.appendChild(l1);
     return h('div', { class: 'search-wrap', role: 'search' },
-      icon, input,
-      h('button', { type: 'button', class: 'search-x', id: 'search-x', hidden: !homeSearch, 'aria-label': 'Clear search', text: '×', onclick: clearSearch }),
+      svg('0 0 24 24', 'search-icon', ICON_SEARCH), input,
+      h('button', { type: 'button', class: 'search-x', id: 'search-x', hidden: !searchQuery, 'aria-label': 'Clear search', text: '\u00D7', onclick: clearSearch }),
       h('p', { class: 'visually-hidden', id: 'search-live', role: 'status', 'aria-live': 'polite' }));
   }
-
-  // ---------------- Add to Home Screen (T5) ----------------
-  var deferredInstall = null;
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferredInstall = e;
-  });
-  window.addEventListener('appinstalled', function () { deferredInstall = null; });
-  function isStandalone() {
-    try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; } catch (e) { /* ignore */ }
-    return window.navigator.standalone === true;
-  }
-  function platform() {
-    var ua = navigator.userAgent || '';
-    var iPad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    var ios = iPad || /iPhone|iPod/.test(ua);
-    if (ios) return { os: 'ios', iPad: iPad, safari: !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|FBAN|FBAV|Instagram/.test(ua) };
-    if (/Android/.test(ua)) return { os: 'android' };
-    return { os: 'unknown' };
-  }
-  function installHelper() {
-    if (isStandalone() || state.settings.a2hsDismissed) return null;
-    return h('div', { class: 'a2hs', id: 'a2hs' },
-      h('button', { type: 'button', class: 'a2hs-btn', id: 'a2hs-open', onclick: function () {
-        if (deferredInstall) {
-          var ev = deferredInstall;
-          deferredInstall = null;
-          try {
-            var pr = ev.prompt();
-            if (pr && pr.catch) pr.catch(function () { /* ignore */ });
-          } catch (e) { go('#/home-screen'); }
-          return;
-        }
-        go('#/home-screen');
-      } },
-        h('span', { class: 'a2hs-icon', 'aria-hidden': 'true', text: '📲' }),
-        h('span', { text: 'Put this book on your phone’s home screen' })),
-      h('button', { type: 'button', class: 'a2hs-dismiss', id: 'a2hs-dismiss', onclick: function () {
-        state.settings.a2hsDismissed = true;
-        persist();
-        var el = document.getElementById('a2hs'); if (el) el.remove();
-        var r = document.getElementById('reset-open'); if (r) r.focus();
-      } }, h('span', { 'aria-hidden': 'true', text: '× ' }), 'Don’t show again'));
+  function viewSearch() {
+    return h('div', null,
+      h('h1', { class: 'screen-title', text: 'Search' }),
+      searchBox(),
+      searchResults());
   }
 
-  function svgIcon(kind) {
-    var ns = 'http://www.w3.org/2000/svg';
-    var svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'step-icon-svg');
-    function el(tag, attrs) { var e = document.createElementNS(ns, tag); Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); svg.appendChild(e); }
-    if (kind === 'share') {
-      el('path', { d: 'M8.5 9.5H6.5a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-9.5a1 1 0 0 0-1-1h-2', fill: 'none', stroke: '#1A73E8', 'stroke-width': '1.8', 'stroke-linecap': 'round' });
-      el('path', { d: 'M12 14.5V3M8.5 6.5 12 3l3.5 3.5', fill: 'none', stroke: '#1A73E8', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-    } else if (kind === 'more') {
-      el('circle', { cx: '5.5', cy: '12', r: '1.9', fill: '#3A2E2A' });
-      el('circle', { cx: '12', cy: '12', r: '1.9', fill: '#3A2E2A' });
-      el('circle', { cx: '18.5', cy: '12', r: '1.9', fill: '#3A2E2A' });
-    } else if (kind === 'add') {
-      el('rect', { x: '4', y: '4', width: '16', height: '16', rx: '4', fill: 'none', stroke: '#3A2E2A', 'stroke-width': '1.8' });
-      el('path', { d: 'M12 8.5v7M8.5 12h7', stroke: '#3A2E2A', 'stroke-width': '1.8', 'stroke-linecap': 'round' });
-    } else if (kind === 'kebab') {
-      el('circle', { cx: '12', cy: '5.5', r: '1.9', fill: '#3A2E2A' });
-      el('circle', { cx: '12', cy: '12', r: '1.9', fill: '#3A2E2A' });
-      el('circle', { cx: '12', cy: '18.5', r: '1.9', fill: '#3A2E2A' });
-    } else if (kind === 'phone') {
-      el('rect', { x: '7', y: '2.5', width: '10', height: '19', rx: '2.5', fill: 'none', stroke: '#3A2E2A', 'stroke-width': '1.8' });
-      el('path', { d: 'M10.5 18.5h3', stroke: '#3A2E2A', 'stroke-width': '1.8', 'stroke-linecap': 'round' });
-    }
-    return svg;
+  // ---------------- Bottom navigation ----------------
+  var navEl = document.getElementById('bottom-nav');
+  function newRecipeHash() {
+    var r = parseRoute();
+    var cat = r.cat || (r.id && findRecipe(r.id) ? findRecipe(r.id).category : '');
+    return cat && catBySlug(cat) ? '#/c/' + cat + '/new' : '#/new';
   }
-  function stepItem(n, icons, content) {
-    return h('li', { class: 'a2hs-step' },
-      h('span', { class: 'a2hs-num', 'aria-hidden': 'true', text: String(n) }),
-      h('div', { class: 'a2hs-step-body' },
-        h('p', null, h('span', { class: 'visually-hidden', text: 'Step ' + n + ': ' }), content),
-        icons && icons.length ? h('div', { class: 'a2hs-icons', 'aria-hidden': 'true' }, icons.map(function (k) { return h('span', { class: 'a2hs-icon-chip' }, svgIcon(k)); })) : null));
+  function navItem(id, label, icon, onTap) {
+    return h('a', { class: 'nav-item', id: 'nav-' + id, href: '#/', onclick: function (e) { e.preventDefault(); onTap(); } },
+      svg('0 0 24 24', 'nav-icon', icon), h('span', { class: 'nav-label', text: label }));
   }
-  function iosSteps(p) {
-    var where = p.iPad ? ' at the top of the screen' : '';
-    return h('ol', { class: 'a2hs-steps' },
-      stepItem(1, ['share', 'more'], ['Tap the ', h('strong', { text: 'Share' }), ' button (square with an arrow)' + where + '. If you don’t see it, tap ', h('strong', { text: '•••' }), ' first.']),
-      stepItem(2, ['add'], ['Scroll down and tap ', h('strong', { text: '“Add to Home Screen”' }), '.']),
-      stepItem(3, null, ['Tap ', h('strong', { text: '“Add”' }), ' in the top corner. That’s it!']));
-  }
-  function androidSteps() {
-    return h('ol', { class: 'a2hs-steps' },
-      stepItem(1, ['kebab'], ['Tap the ', h('strong', { text: '⋮' }), ' menu at the top right.']),
-      stepItem(2, ['phone'], ['Tap ', h('strong', { text: '“Add to Home screen”' }), ' (or ', h('strong', { text: '“Install app”' }), ').']),
-      stepItem(3, null, ['Tap ', h('strong', { text: '“Add”' }), '.']));
-  }
-
-  var sheetEl = null, sheetKeyHandler = null;
-  function openInstallSheet() {
-    var p = platform();
-    var body = [];
-    if (p.os === 'ios') {
-      if (!p.safari) body.push(h('p', { class: 'a2hs-note', text: 'First, open this page in Safari (the blue compass app). Then follow these steps.' }));
-      body.push(iosSteps(p));
-    } else if (p.os === 'android') {
-      body.push(androidSteps());
-    } else {
-      body.push(h('h3', { class: 'a2hs-sub', text: 'On an iPhone or iPad' }), iosSteps(p));
-      body.push(h('h3', { class: 'a2hs-sub a2hs-sub-2', text: 'On an Android phone' }), androidSteps());
-    }
-    var gotIt = h('button', { type: 'button', class: 'btn btn-primary a2hs-got', id: 'a2hs-got', text: 'Got it', onclick: leaveInstallSheet });
-    var showArrow = p.os === 'ios' && !p.iPad && p.safari;
-    var panel = h('div', { class: 'a2hs-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'a2hs-title', 'data-os': p.os },
-      h('div', { class: 'a2hs-handle', 'aria-hidden': 'true' }),
-      h('h2', { id: 'a2hs-title', text: 'Add it to your home screen' }),
-      h('p', { class: 'a2hs-lead', text: 'Then it opens with one tap, just like an app.' }),
-      body,
-      h('div', { class: 'a2hs-foot' },
-        gotIt,
-        showArrow ? h('div', { class: 'a2hs-arrow', 'aria-hidden': 'true' },
-          h('span', { class: 'a2hs-arrow-text', text: 'The Share button is in the bar down here' }),
-          h('span', { class: 'a2hs-arrow-glyph', text: '\u2193' })) : null));
-    sheetEl = h('div', { class: 'a2hs-backdrop', id: 'a2hs-sheet', onclick: function (e) { if (e.target === sheetEl) leaveInstallSheet(); } }, panel);
-    document.body.appendChild(sheetEl);
-    document.body.classList.add('no-scroll');
-    sheetKeyHandler = function (e) {
-      if (e.key === 'Escape') { e.preventDefault(); leaveInstallSheet(); }
-      if (e.key === 'Tab') { e.preventDefault(); gotIt.focus(); }
-    };
-    document.addEventListener('keydown', sheetKeyHandler);
-    requestAnimationFrame(function () { if (sheetEl) sheetEl.classList.add('open'); });
-    gotIt.focus({ preventScroll: true });
-  }
-  function closeInstallSheet() {
-    if (sheetEl) { sheetEl.remove(); sheetEl = null; }
-    if (sheetKeyHandler) { document.removeEventListener('keydown', sheetKeyHandler); sheetKeyHandler = null; }
-  }
-  function leaveInstallSheet() {
-    if (cameFrom() === 'home' && canGoBack(1)) history.back();
-    else replaceRoute('#/');
-    setTimeout(function () { var b = document.getElementById('a2hs-open'); if (b) b.focus({ preventScroll: true }); }, 50);
-  }
-
-  var lastViewerFromRecipe = false;
-  function openViewer(id) {
-    var r = findRecipe(id);
-    var src = r && safeImg(r.cardImage);
-    if (!src) { replaceRoute('#/r/' + encodeURIComponent(id)); return; }
-    var zoom = 1;
-    var img = h('img', { src: src, alt: 'Grammy\'s handwritten recipe card for ' + r.name });
-    var stage = h('div', { class: 'viewer-stage' }, img);
-    var outBtn, inBtn;
-    function setZoom(z) {
-      zoom = Math.max(1, Math.min(4, z));
-      img.style.width = (zoom * 100) + '%';
-      outBtn.disabled = zoom <= 1;
-      inBtn.disabled = zoom >= 4;
-    }
-    outBtn = h('button', { type: 'button', class: 'btn', 'aria-label': 'Zoom out', text: '−', onclick: function () { setZoom(zoom - 0.75); } });
-    inBtn = h('button', { type: 'button', class: 'btn', 'aria-label': 'Zoom in', text: '+', onclick: function () { setZoom(zoom + 0.75); } });
-    var closeBtn = h('button', { type: 'button', class: 'btn btn-primary viewer-close', text: '✕ Close', onclick: function () { leaveViewer(id); } });
-    img.addEventListener('dblclick', function () { setZoom(zoom > 1 ? 1 : 2.5); });
-
-    viewerEl = h('div', { class: 'viewer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Recipe card for ' + r.name },
-      h('div', { class: 'viewer-bar' }, closeBtn, h('div', { class: 'viewer-zoom' }, outBtn, inBtn)),
-      stage,
-      h('p', { class: 'viewer-hint', text: 'Pinch or use + to zoom. Drag to move around.' })
+  function buildNav() {
+    navEl.replaceChildren(
+      navItem('search', 'Search', ICON_SEARCH, function () {
+        if (parseRoute().name === 'search') { var i = document.getElementById('search-input'); if (i) i.focus(); return; }
+        go('#/search');
+        render();    // draw now, inside the tap, so the phone lets the search box open the keyboard
+      }),
+      navItem('home', 'Home', ICON_HOME, function () { if (parseRoute().name !== 'home') go('#/'); else window.scrollTo(0, 0); }),
+      navItem('new', 'New Recipe', ICON_PLUS, function () { go(newRecipeHash()); })
     );
-    setZoom(1);
-    document.body.appendChild(viewerEl);
-    document.body.classList.add('no-scroll');
-    viewerKeyHandler = function (e) {
-      if (e.key === 'Escape') { e.preventDefault(); leaveViewer(id); }
-      if (e.key === 'Tab') { // keep focus inside the dialog
-        var f = viewerEl.querySelectorAll('button:not([disabled])');
-        if (!f.length) return;
-        var first = f[0], last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-    };
-    document.addEventListener('keydown', viewerKeyHandler);
-    closeBtn.focus();
   }
-  function closeViewer() {
-    if (viewerEl) { viewerEl.remove(); viewerEl = null; }
-    if (viewerKeyHandler) { document.removeEventListener('keydown', viewerKeyHandler); viewerKeyHandler = null; }
-    document.body.classList.remove('no-scroll');
-  }
-  function leaveViewer(id) {
-    if ((lastViewerFromRecipe || cameFrom() === 'r:' + id) && canGoBack(1)) history.back();
-    else replaceRoute('#/r/' + encodeURIComponent(id));
+  function updateNav(route) {
+    var editing = route.name === 'edit' || route.name === 'new';
+    document.body.classList.toggle('editing', editing);
+    navEl.hidden = editing;
+    var active = route.name === 'search' ? 'search' : route.name === 'home' ? 'home' : '';
+    ['search', 'home', 'new'].forEach(function (k) {
+      var a = document.getElementById('nav-' + k);
+      if (!a) return;
+      if (k === active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    var hrefs = { search: '#/search', home: '#/', 'new': newRecipeHash() };
+    Object.keys(hrefs).forEach(function (k) { var a = document.getElementById('nav-' + k); if (a) a.setAttribute('href', hrefs[k]); });
   }
 
   // ---------------- Views: Edit / Add ----------------
@@ -1719,8 +1404,8 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
     var isNew = route.name === 'new';
     var base;
     if (isNew) {
-      if (!catBySlug(route.cat)) return notFound('That recipe group doesn\'t exist.');
-      base = { id: uid('r'), category: route.cat, name: '', servings: '', time: '', note: '', dishImage: '', cardImage: '',
+      if (route.cat && !catBySlug(route.cat)) return notFound('That recipe group doesn\'t exist.');
+      base = { id: uid('r'), category: route.cat || '', name: '', servings: '', time: '', note: '', dishImage: '', cardImage: '',
         ingredients: [{ id: uid('i'), text: '', checked: false }], steps: [{ id: uid('s'), text: '' }], updatedAt: '' };
     } else {
       var existing = findRecipe(route.id);
@@ -1768,7 +1453,7 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
 
   function buildEditForm(isNew) {
     var d = draft;
-    var c = catBySlug(d.category) || CATEGORIES[0];
+    var c = catBySlug(d.category) || NO_CATEGORY;
 
     function textField(key, label, help, multiline) {
       var id = 'f-' + key;
@@ -1788,7 +1473,7 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
       );
     }
 
-    function photoPicker(key, label, emptyText) {
+    function photoPicker(key, label) {
       var src = safeImg(d[key]);
       var status = h('p', { class: 'photo-status', role: 'status' });
       var input = photoInput(function (file) {
@@ -1807,7 +1492,7 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
       status.id = 'status-' + key;
       var preview = src
         ? h('img', { class: 'preview', src: src, alt: label + ' preview' })
-        : (key === 'dishImage' ? placeholder(c, 'preview') : h('div', { class: 'preview ph', style: 'background:#F3E3E0;color:#7E2F2D;font-size:.8rem;text-align:center;padding:6px', text: emptyText }));
+        : placeholder(c, 'preview');
       return h('div', null,
         h('div', { class: 'label', style: 'font-weight:700;margin-top:16px', text: label }),
         h('div', { class: 'photo-pick' },
@@ -1861,32 +1546,44 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
       );
     });
 
-    var catSelect = h('select', { id: 'f-category', onchange: function (e) { d.category = e.target.value; } },
+    var catSelect = h('select', { id: 'f-category', class: 'cat-select' + (d.category ? '' : ' is-empty'), required: true, 'aria-required': 'true',
+      'aria-invalid': ui.catError ? 'true' : null, 'aria-describedby': ui.catError ? 'cat-err' : null,
+      onchange: function (e) {
+        d.category = e.target.value;
+        e.target.classList.toggle('is-empty', !d.category);
+        if (ui.catError && d.category) { ui.catError = false; rerenderEdit('f-category'); }
+      } },
+      h('option', { value: '', disabled: true, selected: !catBySlug(d.category), text: 'Choose a category' }),
       CATEGORIES.map(function (cc) { return h('option', { value: cc.slug, selected: cc.slug === d.category, text: cc.emoji + ' ' + cc.name }); }));
+    var catField = h('div', { class: 'field field-first' },
+      h('label', { for: 'f-category', text: 'Category' }),
+      catSelect,
+      ui.catError ? h('p', { class: 'form-error', id: 'cat-err', text: 'Please choose a category.' }) : null);
 
-    var backHref = isNew ? '#/c/' + d.category : '#/r/' + encodeURIComponent(d.id);
+    var routeCat = parseRoute().cat || '';
+    var backHref = isNew ? (catBySlug(routeCat) ? '#/c/' + routeCat : '#/') : '#/r/' + encodeURIComponent(d.id);
     var originalCat = isNew ? null : (findRecipe(d.id) || {}).category;
 
     function leaveEdit(hash) {
       draft = null; draftKey = null;
-      var stepBack = isNew ? newFromCategory(parseRoute().cat) : editFromRecipe(d.id);
+      var stepBack = isNew ? cameFromApp() : editFromRecipe(d.id);
       if (stepBack) history.back();
       else replaceRoute(hash);
     }
     function cancel() {
       if (!isNew) { leaveEdit('#/r/' + encodeURIComponent(d.id)); return; }
-      leaveEdit('#/c/' + (catBySlug(draftCatFromRoute()) ? draftCatFromRoute() : d.category));
+      leaveEdit(backHref);
     }
-    function draftCatFromRoute() { var r = parseRoute(); return r.cat || d.category; }
 
     function save() {
-      if (!oneLine(d.name)) {
-        ui.nameError = true;
-        rerenderEdit('f-name');
+      ui.catError = !catBySlug(d.category);
+      ui.nameError = !oneLine(d.name);
+      if (ui.catError || ui.nameError) {
+        rerenderEdit(ui.catError ? 'f-category' : 'f-name');
         return;
       }
       var clean = {
-        id: d.id, category: catBySlug(d.category) ? d.category : 'dinner',
+        id: d.id, category: d.category,
         name: oneLine(d.name), servings: oneLine(d.servings), time: oneLine(d.time), note: oneLine(d.note),
         dishImage: safeImg(d.dishImage), cardImage: safeImg(d.cardImage),
         ingredients: d.ingredients.filter(function (i) { return oneLine(i.text); }).map(function (i) { return { id: i.id, text: oneLine(i.text), checked: !!i.checked }; }),
@@ -2068,20 +1765,19 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
     }
 
     return h('div', null,
-      h('a', { class: 'back-link', href: backHref, onclick: function (e) { e.preventDefault(); cancel(); } }, '← ' + (isNew ? c.name : 'Back to recipe')),
-      h('h1', { text: isNew ? 'Add a Recipe' : 'Edit Recipe' }),
+      h('a', { class: 'back-link', href: backHref, onclick: function (e) { e.preventDefault(); cancel(); } }, '← ' + (isNew ? (catBySlug(routeCat) ? catBySlug(routeCat).name : 'Back') : 'Back to recipe')),
+      h('h1', { text: isNew ? 'New Recipe' : 'Edit Recipe' }),
       pasteSection,
       h('form', { novalidate: true, onsubmit: function (e) { e.preventDefault(); save(); } },
         h('section', { class: 'card', 'aria-label': 'About the recipe' },
+          catField,
           textField('name', 'Recipe name', null, 'line'),
           h('div', { class: 'two-col' }, textField('servings', 'Serves', null, 'line'), textField('time', 'Time', null, 'line')),
-          textField('note', 'Short note', 'For example: "From Grammy\'s kitchen"', 'line'),
-          h('div', { class: 'field' }, h('label', { for: 'f-category', text: 'Recipe group' }), catSelect)
+          textField('note', 'Short note', 'For example: "From Grammy\'s kitchen"', 'line')
         ),
         h('section', { class: 'card', 'aria-labelledby': 'photos-h' },
-          h('h2', { id: 'photos-h', text: 'Photos' }),
-          photoPicker('dishImage', 'Dish photo'),
-          photoPicker('cardImage', 'Recipe card photo', 'No card yet')
+          h('h2', { id: 'photos-h', text: 'Photo' }),
+          photoPicker('dishImage', 'Dish photo')
         ),
         h('section', { class: 'card', 'aria-labelledby': 'ing-edit-h' },
           h('h2', { id: 'ing-edit-h', text: 'Ingredients' }),
@@ -2104,7 +1800,7 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
         dangerZone,
         h('div', { class: 'save-bar' },
           h('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: cancel }),
-          h('button', { type: 'submit', class: 'btn btn-primary', text: isNew ? 'Save Recipe' : 'Save' })
+          h('button', { type: 'submit', class: 'btn btn-primary', text: 'Save' })
         )
       )
     );
@@ -2115,7 +1811,7 @@ input.search-input::-webkit-search-cancel-button, input.search-input::-webkit-se
   // ---------------- Start ----------------
   state = loadState();
   if (!storageWorks) setStorageNote('This device is not letting the recipe book save, so changes are only kept until this page is closed.');
-  applyTextSize();
+  buildNav();
   render();
 })();
 </script>
