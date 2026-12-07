@@ -14,6 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preload" as="image" href="assets/grammy-hero.webp" type="image/webp">
 <title>Grammy's Recipes</title>
 <style>
 :root {
@@ -30,11 +31,15 @@
   --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 23px;
-  --nav-h: calc(72px + env(safe-area-inset-bottom));
+  --nav-h: calc(62px + env(safe-area-inset-bottom) * .35);
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  overscroll-behavior-y: none;                       /* no rubber-band: the header stays put when you pull down */
+  background: linear-gradient(to bottom, var(--red) 50%, var(--cream) 50%);   /* fallback if a browser still bounces: red above, cream below */
+}
 body {
   margin: 0;
   background: var(--cream);
@@ -42,7 +47,8 @@ body {
   font-family: var(--sans);
   font-size: 1rem;
   line-height: 1.6;
-  min-height: 100vh;
+  min-height: 100vh; min-height: 100dvh;
+  overscroll-behavior-y: none;
 }
 body.no-scroll { overflow: hidden; }
 h1, h2, h3 { font-family: var(--serif); color: var(--ink); line-height: 1.2; margin: 0; font-weight: 700; }
@@ -142,8 +148,29 @@ main:focus { outline: none; }
 .back-link:hover { background: var(--tint); }
 
 /* ---------- Home ---------- */
-.home-hero { text-align: center; padding: 8px 0 2px; }
-.home-hero h1 { font-size: 1.75rem; }
+.home-hero { text-align: center; padding: 6px 0 0; display: flex; flex-direction: column; align-items: center; }
+.hero-portrait {
+  width: clamp(170px, 52vw, 240px); height: clamp(170px, 52vw, 240px); border-radius: 50%; display: block;
+  filter: drop-shadow(0 6px 14px rgba(58, 46, 42, .22)); background: none;
+}
+.hero-ribbon {
+  position: relative; z-index: 1; margin: -30px auto 0; max-width: 92%;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 10px 26px 12px; border-radius: 12px; color: #fff;
+  background-color: var(--red);
+  background-image: linear-gradient(90deg, rgba(255,255,255,.075) 50%, transparent 50%), linear-gradient(rgba(255,255,255,.075) 50%, transparent 50%);
+  background-size: 22px 22px;
+  box-shadow: 0 4px 12px rgba(58, 46, 42, .28), inset 0 0 0 2px rgba(255,255,255,.28);
+  font-family: var(--serif); font-weight: 700; font-size: clamp(22px, 6.2vw, 30px); line-height: 1.15; letter-spacing: .01em;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35); white-space: nowrap;
+}
+.hero-ribbon svg { width: .9em; height: .9em; flex: none; }
+/* On Home the portrait + ribbon carry the name, so the top bar shrinks to a thin gingham strip */
+body.is-home .site-header { padding-bottom: 10px; }
+body.is-home .site-header::after { display: none; }
+body.is-home .brand { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); }
+body.is-home .header-inner { min-height: 0; }
+body.is-home main { padding-top: 14px; }
 .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
 @media (min-width: 600px) { .cat-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
 .cat-btn {
@@ -391,14 +418,14 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
   background: rgba(255, 255, 255, .97);
   border-top: 1px solid #E8D9D3;
   box-shadow: 0 -4px 18px rgba(58, 46, 42, .07);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: calc(env(safe-area-inset-bottom) * .35);
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .bottom-nav { background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
 }
 .bottom-nav[hidden] { display: none; }
 .nav-item {
-  flex: 1; max-width: 220px; min-height: 72px; padding: 8px 4px 6px;
+  flex: 1; max-width: 220px; min-height: 62px; padding: 7px 4px 5px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   color: #5B4A44; text-decoration: none; -webkit-tap-highlight-color: transparent;
   font-size: 18px; font-weight: 600; line-height: 1.1; position: relative;
@@ -1396,6 +1423,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     if (locked) guardRoute();
     autosizeAll(main);
     updateNav(route);
+    document.body.classList.toggle('is-home', view && !locked && route.name === 'home');
 
     if (newScreen && !keepScroll) {
       window.scrollTo(0, 0);
@@ -1420,7 +1448,14 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
 
   // ---------------- Views: Home ----------------
   function viewHome() {
+    var heart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    heart.setAttribute('viewBox', '0 0 24 24'); heart.setAttribute('aria-hidden', 'true');
+    heart.innerHTML = '<path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.6h1.8c.8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/>';
+    var pic = h('picture', null,
+      h('source', { srcset: 'assets/grammy-hero.webp', type: 'image/webp' }),
+      h('img', { class: 'hero-portrait', src: 'assets/grammy-hero.png', alt: 'Grammy, smiling in her apron with a spatula', width: '240', height: '240', decoding: 'async' }));
     return h('div', null,
+      h('div', { class: 'home-hero' }, pic, h('div', { class: 'hero-ribbon', 'aria-hidden': 'true' }, heart, h('span', { text: 'Grammy\'s Recipes' }))),
       h('h1', { class: 'visually-hidden', text: 'Grammy\'s Recipes' }),
       h('h2', { class: 'visually-hidden', text: 'Recipe categories' }),
       categoryGrid(),

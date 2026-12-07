@@ -27,7 +27,7 @@ type Recipe = { name: string; servings: string; time: string; note: string; ingr
 // ---------------------------------------------------------------- environment
 function env(name: string): string {
   const d = (globalThis as any).Deno;
-  return (d && d.env && d.env.get(name)) || '';
+  return String((d && d.env && d.env.get(name)) || '').replace(/[^\x21-\x7E]/g, '');   // keys never hold spaces/newlines; a pasted stray one breaks headers
 }
 function allowedOrigins(): string[] {
   return DEFAULT_ORIGINS.concat(env('ALLOWED_ORIGINS').split(',').map((s) => s.trim()).filter(Boolean));
@@ -238,7 +238,7 @@ export async function handler(req: Request): Promise<Response> {
     if (!recipe) return fail(origin, 422, 'unreadable', 'I couldn’t find a recipe in that photo. Try a clearer, closer picture of the card.');
     return reply(origin, 200, { ok: true, recipe });
   } catch (e) {
-    console.error('read-card: unexpected', e instanceof Error ? e.name : 'error');
+    console.error('read-card: unexpected', e instanceof Error ? e.name + ': ' + String(e.message).replace(/(sk-|sb_)[A-Za-z0-9_-]+/g, '$1…').slice(0, 160) : 'error');
     const timedOut = e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError');
     return fail(origin, timedOut ? 504 : 500, timedOut ? 'timeout' : 'error',
       timedOut ? 'Reading the card took too long. Please try again.' : 'Something went wrong. Please try again, or use Paste a recipe.');
