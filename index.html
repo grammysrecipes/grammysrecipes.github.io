@@ -14,7 +14,6 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="preload" as="image" href="assets/grammy-hero.webp" type="image/webp">
 <title>Grammy's Recipes</title>
 <style>
 :root {
@@ -266,6 +265,26 @@ body.is-home main { padding-top: 14px; }
   display: grid; place-content: center; font-size: 1.05rem; margin-top: .1rem;
 }
 .step-text { font-size: 1.05rem; }
+.step-list li { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.step-list li:active { background: var(--tint); }
+.step-list li.done .step-text { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(91, 74, 68, .55); }
+.step-list li.done .step-num { background: #5C7F4F; font-size: 0; position: relative; }
+.step-list li.done .step-num::after { content: ""; width: .55rem; height: .95rem; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -2px); }
+.step-hint { margin: 0 0 4px; font-size: .85rem; color: var(--muted); }
+.quick-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.qa-btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-radius: 999px;
+  font: inherit; font-size: .85rem; font-weight: 700; color: var(--red-dark); background: #fff; border: 2px solid var(--line); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform .12s, background .15s;
+}
+.qa-btn:active { transform: scale(.96); }
+.qa-btn[aria-pressed="true"] { background: var(--tint); border-color: var(--red); }
+.qa-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+a, button, label, input, select, textarea, summary { touch-action: manipulation; }
+main.enter { animation: screen-in .2s ease-out; }
+@keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
+.cat-btn, .tile { transition: transform .12s ease, background .15s; }
+.cat-btn:active, .tile:active { transform: scale(.97); }
 .empty-line { color: var(--muted); font-style: italic; margin: 0; }
 
 /* ---------- Edit form ---------- */
@@ -516,7 +535,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
 .pin-back { font-size: 26px; color: var(--muted); background: transparent; border-color: transparent; box-shadow: none; }
 .pin-cancel { margin-top: 10px; font-size: .95rem; }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .pin-dots.shake { animation: none; } .card-progress span { animation: none; left: 0; width: 100%; opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .pin-dots.shake { animation: none; } .card-progress span { animation: none; left: 0; width: 100%; opacity: .5; } }
 </style>
 </head>
 <body>
@@ -1423,9 +1442,12 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     if (locked) guardRoute();
     autosizeAll(main);
     updateNav(route);
+    if (route.name !== 'recipe' || stepsFor !== route.id) { stepsDone = {}; stepsFor = route.name === 'recipe' ? route.id : null; }
+    syncWake();
     document.body.classList.toggle('is-home', view && !locked && route.name === 'home');
 
     if (newScreen && !keepScroll) {
+      main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter');
       window.scrollTo(0, 0);
       var first = route.name === 'search' ? document.getElementById('search-input') : main.querySelector('h1');
       if (first && (lastScreenKey !== null || route.name === 'search')) {
@@ -1438,6 +1460,10 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     var titleBits = { category: (catBySlug(route.cat) || {}).name, search: 'Search', 'new': 'New Recipe', deleted: 'Recently deleted' };
     var r = route.id ? findRecipe(route.id) : null;
     document.title = (r ? r.name + ' \u00B7 ' : titleBits[route.name] ? titleBits[route.name] + ' \u00B7 ' : '') + 'Grammy\'s Recipes';
+  }
+  // Offline: let the browser keep a copy of the app so it still opens with no signal.
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* fine without it */ }); });
   }
   var lastRenderedHash = null;
   window.addEventListener('hashchange', function () {
@@ -1551,11 +1577,21 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
 
     var steps = r.steps.length
       ? h('ol', { class: 'step-list' }, r.steps.map(function (s, i) {
-          return h('li', null,
+          var done = !!(stepsDone[r.id] && stepsDone[r.id][s.id || i]);
+          function flip(li) {
+            stepsDone[r.id] = stepsDone[r.id] || {};
+            stepsDone[r.id][s.id || i] = !stepsDone[r.id][s.id || i];
+            li.classList.toggle('done', !!stepsDone[r.id][s.id || i]);
+            li.setAttribute('aria-checked', String(!!stepsDone[r.id][s.id || i]));
+          }
+          return h('li', { class: done ? 'done' : null, tabindex: '0', role: 'checkbox', 'aria-checked': String(done),
+              onclick: function (e) { flip(e.currentTarget); },
+              onkeydown: function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(e.currentTarget); } } },
             h('span', { class: 'step-num', 'aria-hidden': 'true', text: String(i + 1) }),
             h('span', { class: 'step-text' }, h('span', { class: 'visually-hidden', text: 'Step ' + (i + 1) + ': ' }), s.text));
         }))
       : h('p', { class: 'empty-line', text: 'No steps yet. Tap Edit to add some.' });
+    var stepHint = r.steps.length ? h('p', { class: 'step-hint', text: 'Tap a step when you’ve done it.' }) : null;
 
     var chips = [];
     if (r.servings) chips.push(h('span', { class: 'chip', id: 'serves-chip' }, 'Serves ' + scaleServingsText(r.servings)));
@@ -1568,6 +1604,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
         h('h1', { text: r.name }),
         h('p', { class: 'recipe-note', text: r.note || 'From Grammy\'s kitchen' }),
         chips.length ? h('div', { class: 'chips' }, chips) : null,
+        quickActions(r),
         h('div', { class: 'edit-top' },
           h('button', { type: 'button', class: 'btn btn-primary btn-block', onclick: function () { requireUnlock(function () { go('#/r/' + encodeURIComponent(r.id) + '/edit'); }); } }, '✎ Edit this recipe'))
       ),
@@ -1589,9 +1626,57 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       ),
       h('section', { class: 'card', 'aria-labelledby': 'steps-h' },
         h('div', { class: 'section-head' }, h('h2', { id: 'steps-h', text: 'Instructions' })),
+        stepHint,
         steps
       )
     );
+  }
+
+  // ---------------- Share + keep-screen-on (recipe page) ----------------
+  var stepsDone = {}, stepsFor = null;
+  var wakeLock = null, wantAwake = lsGet('grb-awake') !== false;
+  function ico(d) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.innerHTML = d; return svg;
+  }
+  function recipeAsText(r) {
+    var out = [r.name];
+    if (r.servings) out.push('Serves ' + r.servings);
+    if (r.time) out.push('Time: ' + r.time);
+    out.push('', 'Ingredients');
+    r.ingredients.forEach(function (i) { out.push(isSubhead(i.text) ? '\n' + i.text : '• ' + i.text); });
+    out.push('', 'Instructions');
+    r.steps.forEach(function (st, n) { out.push((n + 1) + '. ' + st.text); });
+    out.push('', 'From Grammy’s Recipes');
+    return out.join('\n');
+  }
+  function shareRecipe(r) {
+    var text = recipeAsText(r);
+    if (navigator.share) { navigator.share({ title: r.name, text: text }).catch(function () { /* cancelled */ }); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('Recipe copied'); }, function () { toast('Couldn’t copy'); });
+  }
+  var canWake = 'wakeLock' in navigator;
+  function syncWake() {
+    var onRecipe = parseRoute().name === 'recipe';
+    if (canWake && wantAwake && onRecipe && document.visibilityState === 'visible') {
+      if (!wakeLock) navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; l.addEventListener('release', function () { wakeLock = null; }); }, function () { /* battery saver etc. */ });
+    } else if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
+  }
+  document.addEventListener('visibilitychange', syncWake);
+  function quickActions(r) {
+    var items = [];
+    if (navigator.share || (navigator.clipboard && navigator.clipboard.writeText)) {
+      items.push(h('button', { type: 'button', class: 'qa-btn', onclick: function () { shareRecipe(r); } },
+        ico('<path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'), 'Share'));
+    }
+    if (canWake) {
+      var b = h('button', { type: 'button', class: 'qa-btn', 'aria-pressed': String(wantAwake), onclick: function () {
+        wantAwake = !wantAwake; lsSet('grb-awake', wantAwake); b.setAttribute('aria-pressed', String(wantAwake));
+        b.lastChild.textContent = wantAwake ? 'Screen stays on' : 'Keep screen on'; syncWake();
+      } }, ico('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'), h('span', { text: wantAwake ? 'Screen stays on' : 'Keep screen on' }));
+      items.push(b);
+    }
+    return items.length ? h('div', { class: 'quick-actions' }, items) : null;
   }
 
   // ---------------- Search screen ----------------
