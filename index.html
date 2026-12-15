@@ -490,6 +490,12 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
 .card-reader h2 { font-size: 1.25rem; }
 .card-reader-sub { margin: 6px 0 0; color: var(--muted); font-size: .95rem; }
 .card-reader-msg { margin: 8px 0 0; }
+.card-thumbs { display: flex; flex: none; padding-left: 4px; }
+.card-reader.is-review { flex-direction: column; align-items: stretch; text-align: center; }
+.is-review .card-thumbs { justify-content: center; padding: 6px 0 14px 22px; }
+.is-review .card-reader-actions { flex-direction: column; }
+.is-review .card-reader-actions .btn { width: 100%; }
+.card-thumbs .card-thumb + .card-thumb { margin-left: -22px; transform: rotate(4deg); }
 .card-thumb { flex: none; width: 84px; height: 108px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); transform: rotate(-3deg); box-shadow: 0 4px 10px rgba(58, 46, 42, .15); }
 .card-progress { position: relative; height: 8px; margin-top: 16px; border-radius: 4px; background: var(--tint); overflow: hidden; }
 .card-progress span { position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 4px; background: var(--red); animation: card-slide 1.6s ease-in-out infinite; }
@@ -1126,9 +1132,9 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
             headers: { 'Content-Type': 'image/jpeg', 'cache-control': 'max-age=31536000' }, timeout: 60000 });
         }).then(function () { return PHOTO_PREFIX + path; });
       },
-      readCard: function (dataUrl) {
+      readCard: function (dataUrls) {
         return write(function () {
-          return request('/functions/v1/read-card', { method: 'POST', auth: true, json: { image: dataUrl }, timeout: 100000 })
+          return request('/functions/v1/read-card', { method: 'POST', auth: true, json: { images: [].concat(dataUrls) }, timeout: 100000 })
             .catch(function (err) { if (err.kind === 'auth' && err.status !== 401) err.kind = 'server'; throw err; });   // 403 = not allowed, not a sign-in problem
         }).then(function (out) {
           if (!out || out.ok !== true || !out.recipe) throw new StoreError('server', 'No recipe in the reply');
@@ -2281,7 +2287,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       d.ingredients = merge(d.ingredients, p.ingredients, function (t) { return { id: uid('i'), text: t, checked: false }; });
       d.steps = merge(d.steps, p.steps, function (t) { return { id: uid('s'), text: t }; });
       ui.pasteOpen = false; ui.pasteText = ''; ui.pasteMsg = ''; ui.pasteConfirm = null; ui.nameError = false;
-      ui.cardState = null; ui.cardPhoto = null; ui.cardConfirm = null; ui.cardError = '';
+      ui.cardState = null; ui.cardPhoto = null; ui.cardPhotos = null; ui.cardConfirm = null; ui.cardError = '';
       rerenderEdit('f-name');
       var nameEl = document.getElementById('f-name');
       if (nameEl && nameEl.scrollIntoView) nameEl.scrollIntoView({ block: 'center' });
@@ -2410,26 +2416,27 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     // ---------- Read a recipe card (T9) ----------
     var cardToken = ui.cardToken || 0;
     function readCard(photo) {
+      var photos = [].concat(photo);
       var my = ++cardToken;
-      ui.cardToken = my; ui.cardPhoto = photo; ui.cardState = 'reading'; ui.cardError = ''; ui.cardConfirm = null;
+      ui.cardToken = my; ui.cardPhotos = photos; ui.cardPhoto = photos[0]; ui.cardState = 'reading'; ui.cardError = ''; ui.cardConfirm = null;
       ui.pasteOpen = false;
       var myKey = draftKey;
       hideToast();
       rerenderEdit('card-stop');
-      store.readCard(photo).then(function (recipe) {
+      store.readCard(photos).then(function (recipe) {
         if (draftKey !== myKey || ui.cardToken !== my) return;     // she left, or tapped Stop
         var p = {
           name: oneLine(recipe.name), servings: oneLine(recipe.servings), time: oneLine(recipe.time), note: oneLine(recipe.note),
           ingredients: (recipe.ingredients || []).map(oneLine).filter(Boolean), steps: (recipe.steps || []).map(function (s) { return String(s).trim(); }).filter(Boolean)
         };
-        ui.cardState = null; ui.cardPhoto = null;
+        ui.cardState = null; ui.cardPhoto = null; ui.cardPhotos = null;
         if (hasExistingLists()) { ui.cardConfirm = p; rerenderEdit('card-replace'); return; }
         applyParsed(p, 'fresh');
       }, function (err) {
         if (draftKey !== myKey || ui.cardToken !== my) return;
         if (err && err.kind === 'auth') {
           ui.cardState = null; rerenderEdit(null);
-          openPinSheet(function () { readCard(photo); });
+          openPinSheet(function () { readCard(photos); });
           return;
         }
         ui.cardState = 'error';
@@ -2442,9 +2449,15 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       });
     }
     var cardInput = photoInput(function (file) {
+      var adding = ui.cardAdding && ui.cardPhotos && ui.cardPhotos.length; ui.cardAdding = false;
+      var before = adding ? ui.cardPhotos.slice() : [];
       ui.cardState = 'preparing'; ui.cardError = ''; rerenderEdit(null);
-      processImage(file, 1600, 0.85).then(readCard, function (err) {
-        ui.cardState = 'error'; ui.cardError = err.message; ui.cardPhoto = null;
+      processImage(file, 1600, 0.85).then(function (img) {
+        // Show a short review step so a card with writing on the back can have both sides read together.
+        ui.cardPhotos = before.concat(img); ui.cardPhoto = ui.cardPhotos[0]; ui.cardState = 'review';
+        rerenderEdit('card-go');
+      }, function (err) {
+        ui.cardState = 'error'; ui.cardError = err.message; ui.cardPhotos = before.length ? before : null; ui.cardPhoto = before[0] || null;
         rerenderEdit('card-again');
       });
     });
@@ -2460,6 +2473,18 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
             h('button', { type: 'button', class: 'btn btn-quiet card-stop', id: 'card-stop', text: 'Stop', onclick: function () {
               ui.cardToken = ++cardToken; ui.cardState = null; ui.cardPhoto = null; rerenderEdit('card-open');
             } })));
+      } else if (ui.cardState === 'review' && ui.cardPhotos && ui.cardPhotos.length) {
+        var n = ui.cardPhotos.length;
+        cardSection = h('section', { class: 'card-reader is-review', 'aria-labelledby': 'card-h' },
+          h('div', { class: 'card-thumbs' }, ui.cardPhotos.map(function (src) { return h('img', { class: 'card-thumb', src: src, alt: '' }); })),
+          h('div', { class: 'card-reader-text' },
+            h('h2', { id: 'card-h', text: n === 1 ? 'Got the card' : 'Got ' + n + ' photos' }),
+            h('p', { class: 'card-reader-sub', text: n === 1 ? 'Is there more on the back?' : 'Anything else on the card?' }),
+            h('div', { class: 'card-reader-actions' },
+              h('button', { type: 'button', class: 'btn btn-primary', id: 'card-go', text: 'Read the card', onclick: function () { readCard(ui.cardPhotos); } }),
+              n < 3 ? h('button', { type: 'button', class: 'btn', id: 'card-add', text: n === 1 ? 'Add the back' : 'Add another photo', onclick: function () { ui.cardAdding = true; cardInput.click(); } }) : null,
+              h('button', { type: 'button', class: 'btn btn-quiet', id: 'card-cancel', text: 'Start over', onclick: function () { ui.cardState = null; ui.cardPhotos = null; ui.cardPhoto = null; rerenderEdit('card-open'); } }))),
+          cardInput);
       } else if (ui.cardState === 'error') {
         cardSection = h('section', { class: 'card-reader is-error', 'aria-labelledby': 'card-h' },
           h('div', { class: 'card-reader-text' },
@@ -2468,7 +2493,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
             h('div', { class: 'card-reader-actions' }, (function () {
               // After "couldn't find a recipe" (422) a new photo is the better next step; otherwise try the same one again.
               var photoFirst = !ui.cardPhoto || ui.cardStatus === 422;
-              var retry = ui.cardPhoto ? h('button', { type: 'button', class: 'btn' + (photoFirst ? '' : ' btn-primary'), id: 'card-retry', text: 'Try again', onclick: function () { readCard(ui.cardPhoto); } }) : null;
+              var retry = ui.cardPhoto ? h('button', { type: 'button', class: 'btn' + (photoFirst ? '' : ' btn-primary'), id: 'card-retry', text: 'Try again', onclick: function () { readCard(ui.cardPhotos || ui.cardPhoto); } }) : null;
               var again = h('button', { type: 'button', class: 'btn' + (photoFirst ? ' btn-primary' : ''), id: 'card-again', text: ui.cardPhoto ? 'Use a different photo' : 'Choose a photo', onclick: function () { cardInput.click(); } });
               return photoFirst ? [again, retry] : [retry, again];
             })(),

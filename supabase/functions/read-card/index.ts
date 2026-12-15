@@ -175,7 +175,7 @@ async function logAttempt(userId: string): Promise<number> {
 }
 
 // ---------------------------------------------------------------- Anthropic
-async function readWithClaude(data: string, mediaType: string): Promise<{ text: string } | { status: number }> {
+async function readWithClaude(imgs: { data: string; mediaType: string }[]): Promise<{ text: string } | { status: number }> {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': env('ANTHROPIC_API_KEY'), 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -184,8 +184,10 @@ async function readWithClaude(data: string, mediaType: string): Promise<{ text: 
       max_tokens: MAX_TOKENS,
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: [
-        { type: 'image', source: { type: 'base64', media_type: mediaType, data } },
-        { type: 'text', text: USER_PROMPT },
+        ...imgs.map((i) => ({ type: 'image', source: { type: 'base64', media_type: i.mediaType, data: i.data } })),
+        { type: 'text', text: imgs.length > 1
+          ? USER_PROMPT + '\n\nThese ' + imgs.length + ' photos are the front and back (or pages) of the SAME recipe card, in order. Combine them into one recipe: do not repeat text that appears on more than one photo.'
+          : USER_PROMPT },
       ] }],
     }),
     signal: AbortSignal.timeout(90_000),
@@ -211,15 +213,23 @@ export async function handler(req: Request): Promise<Response> {
     if (userId !== (env('FAMILY_USER_ID') || DEFAULT_FAMILY_USER_ID)) return fail(origin, 403, 'not_family', 'Only the family account can use the card reader.');
 
     const length = Number(req.headers.get('content-length') || '0');
-    if (length > MAX_IMAGE_BYTES * 1.4 + 1024) return fail(origin, 413, 'too_big', 'That photo is too big. Please try a smaller one.');
+    if (length > MAX_IMAGE_BYTES * 1.4 * 3 + 1024) return fail(origin, 413, 'too_big', 'That photo is too big. Please try a smaller one.');
     const bodyText = await req.text();
-    if (bodyText.length > MAX_IMAGE_BYTES * 1.4 + 1024) return fail(origin, 413, 'too_big', 'That photo is too big. Please try a smaller one.');
+    if (bodyText.length > MAX_IMAGE_BYTES * 1.4 * 3 + 1024) return fail(origin, 413, 'too_big', 'That photo is too big. Please try a smaller one.');
     let body: any;
     try { body = JSON.parse(bodyText); } catch { return fail(origin, 400, 'bad_json', 'Something went wrong sending the photo. Please try again.'); }
-    const img = checkImage(body && body.image);
-    if ('error' in img) {
-      if (img.error === 'too_big') return fail(origin, 413, 'too_big', 'That photo is too big. Please try a smaller one.');
-      return fail(origin, 400, img.error, 'That doesn’t look like a photo. Please take or choose a picture of the card.');
+    const list: unknown[] = Array.isArray(body && body.images) ? body.images : [body && body.image];
+    if (list.length < 1 || list.length > 3) return fail(origin, 400, 'too_many', 'Please send between one and three photos of the card.');
+    const imgs: { data: string; mediaType: string; bytes: number }[] = [];
+    let bad: string | null = null;
+    for (const item of list) {
+      const one = checkImage(item);
+      if ('error' in one) { bad = one.error; break; }
+      imgs.push(one);
+    }
+    if (bad) {
+      if (bad === 'too_big') return fail(origin, 413, 'too_big', 'That photo is too big. Please try a smaller one.');
+      return fail(origin, 400, bad, 'That doesn’t look like a photo. Please take or choose a picture of the card.');
     }
 
     let attempts: number;
@@ -227,7 +237,7 @@ export async function handler(req: Request): Promise<Response> {
     catch (e) { console.error('read-card: rate log', String(e)); return fail(origin, 503, 'unavailable', 'The card reader is having trouble. Please try again in a minute.'); }
     if (attempts > RATE_LIMIT_PER_HOUR) return fail(origin, 429, 'rate_limited', 'That’s a lot of cards for one hour! Please wait a bit, or use Paste a recipe.');
 
-    const result = await readWithClaude(img.data, img.mediaType);
+    const result = await readWithClaude(imgs);
     if ('status' in result) {
       console.error('read-card: anthropic status', result.status);
       if (result.status === 429 || result.status === 529 || result.status >= 500) return fail(origin, 503, 'busy', 'The card reader is busy right now. Please try again in a minute.');
