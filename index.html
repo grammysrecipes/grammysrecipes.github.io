@@ -226,6 +226,8 @@ body.is-home main { padding-top: 14px; }
 .ph.hero-img { overflow: hidden; }
 .recipe-head { margin-top: 18px; }
 .recipe-head h1 { font-size: 1.75rem; }
+.recipe-from { margin: 8px 0 0; font-size: 1.15rem; color: var(--red-dark); }
+.recipe-from strong { font-family: var(--serif); font-size: 1.25rem; }
 .recipe-note { font-family: var(--serif); font-style: italic; color: var(--muted); margin: 6px 0 0; font-size: 1.05rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .chip { background: var(--tint); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: .9rem; }
@@ -992,7 +994,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
         id: id,
         category: catBySlug(r.category) ? r.category : 'dinner',
         name: str(r.name) || 'Untitled recipe',
-        servings: str(r.servings), time: str(r.time), note: str(r.note),
+        servings: str(r.servings), time: str(r.time), note: str(r.note), source: str(r.source).replace(/\s+/g, ' ').trim().slice(0, 80),
         dishImage: safeImg(r.dishImage), cardImage: safeImg(r.cardImage),
         ingredients: ings.map(function (i) {
           if (typeof i === 'string') return { id: uid('i'), text: i, checked: false };
@@ -1183,7 +1185,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
   }
   function toRow(r) {
     return {
-      id: r.id, category: r.category, name: r.name, servings: r.servings || '', time: r.time || '', note: r.note || '',
+      id: r.id, category: r.category, name: r.name, servings: r.servings || '', time: r.time || '', note: r.note || '', source: r.source || '',
       dish_image: r.dishImage || '',
       ingredients: r.ingredients.map(function (i) { return { id: i.id, text: i.text }; }),
       steps: r.steps.map(function (s) { return { id: s.id, text: s.text }; })
@@ -1191,7 +1193,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
   }
   function fromRow(row) {
     return sanitizeRecipe({
-      id: row.id, category: row.category, name: row.name, servings: row.servings, time: row.time, note: row.note,
+      id: row.id, category: row.category, name: row.name, servings: row.servings, time: row.time, note: row.note, source: row.source,
       dishImage: row.dish_image, ingredients: row.ingredients, steps: row.steps,
       updatedAt: row.updated_at, deletedAt: row.deleted_at || ''
     }, {});
@@ -1608,7 +1610,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       dish ? h('img', { class: 'hero-img', src: dish, alt: 'Photo of ' + r.name }) : placeholder(c, 'hero-img ph-wide'),
       h('div', { class: 'recipe-head' },
         h('h1', { text: r.name }),
-        h('p', { class: 'recipe-note', text: r.note || 'From Grammy\'s kitchen' }),
+        r.source ? h('p', { class: 'recipe-from' }, h('span', { 'aria-hidden': 'true', text: '♥ ' }), 'From ', h('strong', { text: r.source })) : null,
+        (r.note || !r.source) ? h('p', { class: 'recipe-note', text: r.note || 'From Grammy\'s kitchen' }) : null,
         chips.length ? h('div', { class: 'chips' }, chips) : null,
         quickActions(r),
         h('div', { class: 'edit-top' },
@@ -1704,22 +1707,23 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       w = w.replace(/'s$|'/g, '');
       return toks.some(function (t) { return t === w || t === w + 's' || t === w + 'es' || w === t + 's' || w === t + 'es'; });
     }
-    var byName = [], byIng = [];
+    var byName = [], bySource = [], byIng = [];
     liveRecipes().forEach(function (r) {
-      var nameT = tokens(r.name);
+      var nameT = tokens(r.name), srcT = tokens(r.source || '');
       var ingT = tokens(r.ingredients.map(function (i) { return i.text; }).join(' '));
       if (words.every(function (w) { return wordStart(nameT, w); })) byName.push(r);
-      else if (words.every(function (w) { return wordStart(nameT, w) || wholeWord(ingT, w); })) byIng.push(r);
+      else if (words.every(function (w) { return wordStart(nameT, w) || wordStart(srcT, w); })) bySource.push(r);   // "Megan" finds Megan's recipes
+      else if (words.every(function (w) { return wordStart(nameT, w) || wordStart(srcT, w) || wholeWord(ingT, w); })) byIng.push(r);
     });
     function byAlpha(a, b) { return a.name.localeCompare(b.name); }
-    return byName.sort(byAlpha).concat(byIng.sort(byAlpha));
+    return byName.sort(byAlpha).concat(bySource.sort(byAlpha), byIng.sort(byAlpha));
   }
   function recipeTile(r, showCat) {
     var c = catBySlug(r.category) || CATEGORIES[0];
     var img = safeImg(r.dishImage);
     return h('a', { class: 'tile', href: '#/r/' + encodeURIComponent(r.id) },
       img ? h('img', { class: 'thumb', src: img, alt: 'Photo of ' + r.name }) : placeholder(c, 'thumb'),
-      h('span', { class: 'tile-name' }, r.name, showCat ? h('span', { class: 'tile-cat', text: c.name }) : null)
+      h('span', { class: 'tile-name' }, r.name, showCat ? h('span', { class: 'tile-cat', text: c.name }) : null, r.source ? h('span', { class: 'tile-cat', text: 'From ' + r.source }) : null)
     );
   }
   function categoryGrid() {
@@ -2042,7 +2046,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     var base;
     if (isNew) {
       if (route.cat && !catBySlug(route.cat)) return notFound('That recipe group doesn\'t exist.');
-      base = { id: uid('r'), category: route.cat || '', name: '', servings: '', time: '', note: '', dishImage: '', cardImage: '',
+      base = { id: uid('r'), category: route.cat || '', name: '', servings: '', time: '', note: '', source: '', dishImage: '', cardImage: '',
         ingredients: [{ id: uid('i'), text: '', checked: false }], steps: [{ id: uid('s'), text: '' }], updatedAt: '' };
     } else {
       var existing = findRecipe(route.id);
@@ -2228,7 +2232,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       if (ui.saving) return;
       var clean = {
         id: d.id, category: d.category,
-        name: oneLine(d.name), servings: oneLine(d.servings), time: oneLine(d.time), note: oneLine(d.note),
+        name: oneLine(d.name), servings: oneLine(d.servings), time: oneLine(d.time), note: oneLine(d.note), source: oneLine(d.source).slice(0, 80),
         dishImage: safeImg(d.dishImage), cardImage: safeImg(d.cardImage),
         ingredients: d.ingredients.filter(function (i) { return oneLine(i.text); }).map(function (i) { return { id: i.id, text: oneLine(i.text), checked: !!i.checked }; }),
         steps: d.steps.filter(function (s) { return s.text.trim(); }).map(function (s) { return { id: s.id, text: s.text.trim() }; }),
@@ -2275,7 +2279,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       return d.ingredients.some(function (i) { return oneLine(i.text); }) || d.steps.some(function (s) { return oneLine(s.text); });
     }
     function applyParsed(p, mode) { // mode: 'fresh' | 'replace' | 'append'
-      ['name', 'servings', 'time', 'note'].forEach(function (f) {
+      ['name', 'servings', 'time', 'note', 'source'].forEach(function (f) {
         if (p[f] && (mode === 'replace' || !oneLine(d[f]))) d[f] = p[f];
       });
       function merge(list, items, make) {
@@ -2575,7 +2579,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
           catField,
           textField('name', 'Recipe name', null, 'line'),
           h('div', { class: 'two-col' }, textField('servings', 'Serves', null, 'line'), textField('time', 'Time', null, 'line')),
-          textField('note', 'Short note', 'For example: "From Grammy\'s kitchen"', 'line')
+          textField('source', 'Who is it from?', 'For example: Megan. You can search by this name.', 'line'),
+          textField('note', 'Short note (optional)', 'For example: "Grammy\'s favorite for holidays"', 'line')
         ),
         h('section', { class: 'card', 'aria-labelledby': 'photos-h' },
           h('h2', { id: 'photos-h', text: 'Photo' }),
