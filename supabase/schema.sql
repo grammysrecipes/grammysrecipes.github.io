@@ -1,7 +1,7 @@
 -- Grammy's Recipes: database setup
 create table if not exists public.recipes (
   id          text primary key,
-  category    text not null check (category in ('breakfast','lunch','dinner','appetizers','dessert','drinks','salads','soups')),
+  category    text not null check (category in ('breakfast','lunch','dinner','appetizers','dessert','cookies','sides','drinks','salads','soups')),
   name        text not null check (char_length(name) between 1 and 200),
   servings    text not null default '',
   time        text not null default '',

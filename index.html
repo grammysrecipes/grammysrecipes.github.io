@@ -183,6 +183,7 @@ body.is-home main { padding-top: 14px; }
 .cat-btn:active { background: #FDF8F6; }
 .cat-emoji { font-size: 2.5rem; line-height: 1.15; }
 .cat-name { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; line-height: 1.2; overflow-wrap: normal; word-break: normal; }
+.cat-name.is-long { font-size: .9rem; letter-spacing: -.01em; }
 .cat-count { font-size: .8rem; color: var(--muted); }
 .confirm-panel {
   margin-top: 16px; padding: 18px; border-radius: var(--radius);
@@ -279,6 +280,7 @@ body.is-home main { padding-top: 14px; }
   font: inherit; font-size: .85rem; font-weight: 700; color: var(--red-dark); background: #fff; border: 2px solid var(--line); cursor: pointer;
   -webkit-tap-highlight-color: transparent; transition: transform .12s, background .15s;
 }
+.qa-move { appearance: none; -webkit-appearance: none; text-align: center; color: inherit; font: inherit; }
 .qa-btn:active { transform: scale(.96); }
 .qa-btn[aria-pressed="true"] { background: var(--tint); border-color: var(--red); }
 .qa-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -845,6 +847,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     { slug: 'dinner',     name: 'Dinner',     emoji: '🍗', colors: ['#F2C4A8', '#C9705A'] },
     { slug: 'appetizers', name: 'Appetizers', emoji: '🧀', colors: ['#F8E3A6', '#E0A85A'] },
     { slug: 'dessert',    name: 'Dessert',    emoji: '🥧', colors: ['#F6D2C4', '#D58A7A'] },
+    { slug: 'cookies',    name: 'Cookies & Bars', emoji: '🍪', colors: ['#F5DDBB', '#CF9A64'] },
+    { slug: 'sides',      name: 'Side Dishes', emoji: '🥔', colors: ['#EDE0B4', '#C2A262'] },
     { slug: 'drinks',     name: 'Drinks',     emoji: '🍸', colors: ['#F7EBB0', '#DDB55E'] },
     { slug: 'salads',     name: 'Salads',     emoji: '🥗', colors: ['#E4E7BE', '#A9AE6E'] },
     { slug: 'soups',      name: 'Soups',      emoji: '🍲', colors: ['#F4D3B0', '#C98557'] }
@@ -1685,6 +1689,19 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       } }, ico('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'), h('span', { text: wantAwake ? 'Screen stays on' : 'Keep screen on' }));
       items.push(b);
     }
+    var mv = h('select', { class: 'qa-btn qa-move', 'aria-label': 'Move this recipe to another section', onchange: function (e) {
+      var to = e.target.value; if (!to || to === r.category) return;
+      var copy = JSON.parse(JSON.stringify(r)); copy.category = to; copy.updatedAt = new Date().toISOString();
+      e.target.disabled = true;
+      store.save(copy).then(function (saved) {
+        saved.ingredients.forEach(function (i) { var was = copy.ingredients.filter(function (x) { return x.id === i.id; })[0]; i.checked = !!(was && was.checked); });
+        if (!saved.cardImage && copy.cardImage) saved.cardImage = copy.cardImage;
+        putRecipe(saved); persist(); toast('Moved to ' + catBySlug(to).name); render();
+      }, function () { e.target.disabled = false; e.target.value = ''; toast('Couldn\'t move it. Try again.'); });
+    } }, [h('option', { value: '', selected: true, text: 'Move to…' })].concat(CATEGORIES.filter(function (c) { return c.slug !== r.category; }).map(function (c) {
+      return h('option', { value: c.slug, text: c.emoji + ' ' + c.name });
+    })));
+    items.push(mv);
     return items.length ? h('div', { class: 'quick-actions' }, items) : null;
   }
 
@@ -1731,7 +1748,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       var n = recipesIn(c.slug).length;
       return h('a', { class: 'cat-btn', href: '#/c/' + c.slug },
         h('span', { class: 'cat-emoji', 'aria-hidden': 'true', text: c.emoji }),
-        h('span', { class: 'cat-name', text: c.name }),
+        h('span', { class: 'cat-name' + (c.name.length > 11 ? ' is-long' : ''), text: c.name }),
         h('span', { class: 'cat-count', text: countLabel(n) })
       );
     }));
