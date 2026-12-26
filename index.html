@@ -280,10 +280,40 @@ body.is-home main { padding-top: 14px; }
   font: inherit; font-size: .85rem; font-weight: 700; color: var(--red-dark); background: #fff; border: 2px solid var(--line); cursor: pointer;
   -webkit-tap-highlight-color: transparent; transition: transform .12s, background .15s;
 }
-.qa-move { appearance: none; -webkit-appearance: none; text-align: center; color: inherit; font: inherit; }
 .qa-btn:active { transform: scale(.96); }
 .qa-btn[aria-pressed="true"] { background: var(--tint); border-color: var(--red); }
 .qa-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- Polish ---------- */
+.cat-btn { border: 1px solid rgba(155,61,58,.12); border-radius: 22px; box-shadow: 0 1px 2px rgba(58,46,42,.05), 0 6px 18px rgba(58,46,42,.06);
+  background: linear-gradient(180deg, #fff 0%, #FFFAF7 100%); transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s, border-color .15s; }
+.cat-btn:active { transform: scale(.965); box-shadow: 0 1px 2px rgba(58,46,42,.06); background: #FFF8F5; }
+@media (hover: hover) { .cat-btn:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(58,46,42,.06), 0 12px 26px rgba(58,46,42,.10); } }
+.tile { border-radius: 20px; }
+.cat-count { letter-spacing: .01em; }
+.quick-actions { gap: 8px; }
+.qa-btn { min-height: 44px; padding: 6px 16px; font-size: .8rem; border: 1px solid rgba(155,61,58,.22); background: #fff; box-shadow: 0 1px 2px rgba(58,46,42,.05); }
+.qa-btn[aria-pressed="true"] { border-color: var(--red); }
+.sheet-back { position: fixed; inset: 0; z-index: 300; background: rgba(40,28,26,.38); opacity: 0; transition: opacity .22s; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.sheet-back.show { opacity: 1; }
+.sheet { position: fixed; z-index: 301; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: 86dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: var(--cream); border-radius: 26px 26px 0 0; padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 40px rgba(40,28,26,.25); transform: translateY(105%); transition: transform .32s cubic-bezier(.32,.72,0,1); overscroll-behavior: contain; }
+.sheet.show { transform: translateY(0); }
+.sheet.busy { opacity: .6; pointer-events: none; }
+.sheet-grip { width: 40px; height: 5px; border-radius: 3px; background: rgba(91,74,68,.28); margin: 4px auto 10px; }
+.sheet-title { font-family: var(--serif); font-size: 1.25rem; margin: 2px 4px 10px; text-align: center; }
+.sheet-list { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,46,42,.06); }
+.sheet-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 50px; padding: 4px 16px; background: none; border: 0; border-bottom: 1px solid #F0E4DE; font: inherit; font-size: .9rem; font-weight: 600; color: var(--ink); text-align: left; cursor: pointer; }
+.sheet-row:last-child { border-bottom: 0; }
+.sheet-row:active { background: var(--tint); }
+.sheet-row.is-here { color: var(--muted); }
+.sheet-emoji { font-size: 1.5rem; width: 2rem; text-align: center; }
+.sheet-name { flex: 1; }
+.sheet-here { font-size: .7rem; font-weight: 700; color: var(--red); background: var(--tint); padding: 3px 10px; border-radius: 999px; }
+.sheet-cancel { display: block; width: 100%; margin-top: 10px; min-height: 54px; border-radius: 16px; border: 0; background: #fff; font: inherit; font-size: .9rem; font-weight: 700; color: var(--red); cursor: pointer; box-shadow: 0 1px 2px rgba(58,46,42,.06); }
+.sheet-cancel:active { background: var(--tint); }
+@media (prefers-reduced-motion: reduce) { .sheet, .sheet-back { transition: none; } }
 a, button, label, input, select, textarea, summary { touch-action: manipulation; }
 main.enter { animation: screen-in .2s ease-out; }
 @keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
@@ -846,12 +876,12 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     { slug: 'lunch',      name: 'Lunch',      emoji: '🥪', colors: ['#F3E0B5', '#D9A066'] },
     { slug: 'dinner',     name: 'Dinner',     emoji: '🍗', colors: ['#F2C4A8', '#C9705A'] },
     { slug: 'appetizers', name: 'Appetizers', emoji: '🧀', colors: ['#F8E3A6', '#E0A85A'] },
+    { slug: 'sides',      name: 'Side Dishes', emoji: '🥔', colors: ['#EDE0B4', '#C2A262'] },
+    { slug: 'salads',     name: 'Salads',     emoji: '🥗', colors: ['#E4E7BE', '#A9AE6E'] },
+    { slug: 'soups',      name: 'Soups',      emoji: '🍲', colors: ['#F4D3B0', '#C98557'] },
     { slug: 'dessert',    name: 'Dessert',    emoji: '🥧', colors: ['#F6D2C4', '#D58A7A'] },
     { slug: 'cookies',    name: 'Cookies & Bars', emoji: '🍪', colors: ['#F5DDBB', '#CF9A64'] },
-    { slug: 'sides',      name: 'Side Dishes', emoji: '🥔', colors: ['#EDE0B4', '#C2A262'] },
-    { slug: 'drinks',     name: 'Drinks',     emoji: '🍸', colors: ['#F7EBB0', '#DDB55E'] },
-    { slug: 'salads',     name: 'Salads',     emoji: '🥗', colors: ['#E4E7BE', '#A9AE6E'] },
-    { slug: 'soups',      name: 'Soups',      emoji: '🍲', colors: ['#F4D3B0', '#C98557'] }
+    { slug: 'drinks',     name: 'Drinks',     emoji: '🍸', colors: ['#F7EBB0', '#DDB55E'] }
   ];
   var NO_CATEGORY = { slug: '', name: 'Recipe', emoji: '\uD83C\uDF7D\uFE0F', colors: ['#F3E3E0', '#D9A79B'] };
 
@@ -1676,6 +1706,40 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     } else if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
   }
   document.addEventListener('visibilitychange', syncWake);
+  function openMoveSheet(r) {
+    var prev = document.activeElement;
+    var back = h('div', { class: 'sheet-back' });
+    var sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Move this recipe to…' });
+    function close() {
+      back.classList.remove('show'); sheet.classList.remove('show');
+      document.removeEventListener('keydown', onKey);
+      setTimeout(function () { back.remove(); sheet.remove(); if (prev && prev.focus) try { prev.focus(); } catch (e) {} }, 220);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    function moveTo(slug) {
+      if (slug === r.category) { close(); return; }
+      var copy = JSON.parse(JSON.stringify(r)); copy.category = slug; copy.updatedAt = new Date().toISOString();
+      sheet.classList.add('busy');
+      store.save(copy).then(function (saved) {
+        saved.ingredients.forEach(function (i) { var was = copy.ingredients.filter(function (x) { return x.id === i.id; })[0]; i.checked = !!(was && was.checked); });
+        if (!saved.cardImage && copy.cardImage) saved.cardImage = copy.cardImage;
+        putRecipe(saved); persist(); close(); toast('Moved to ' + catBySlug(slug).name); render();
+      }, function () { sheet.classList.remove('busy'); toast('Couldn\u2019t move it. Try again.'); });
+    }
+    back.addEventListener('click', close);
+    sheet.appendChild(h('div', { class: 'sheet-grip', 'aria-hidden': 'true' }));
+    sheet.appendChild(h('h2', { class: 'sheet-title', text: 'Move to…' }));
+    sheet.appendChild(h('div', { class: 'sheet-list' }, CATEGORIES.map(function (c) {
+      var here = c.slug === r.category;
+      return h('button', { type: 'button', class: 'sheet-row' + (here ? ' is-here' : ''), 'aria-current': here ? 'true' : null, onclick: function () { moveTo(c.slug); } },
+        h('span', { class: 'sheet-emoji', 'aria-hidden': 'true', text: c.emoji }), h('span', { class: 'sheet-name', text: c.name }),
+        here ? h('span', { class: 'sheet-here', text: 'Here now' }) : null);
+    })));
+    sheet.appendChild(h('button', { type: 'button', class: 'sheet-cancel', onclick: close, text: 'Cancel' }));
+    document.body.appendChild(back); document.body.appendChild(sheet);
+    document.addEventListener('keydown', onKey);
+    requestAnimationFrame(function () { back.classList.add('show'); sheet.classList.add('show'); var f = sheet.querySelector('.sheet-row:not(.is-here)'); if (f) f.focus(); });
+  }
   function quickActions(r) {
     var items = [];
     if (navigator.share || (navigator.clipboard && navigator.clipboard.writeText)) {
@@ -1689,18 +1753,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       } }, ico('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'), h('span', { text: wantAwake ? 'Screen stays on' : 'Keep screen on' }));
       items.push(b);
     }
-    var mv = h('select', { class: 'qa-btn qa-move', 'aria-label': 'Move this recipe to another section', onchange: function (e) {
-      var to = e.target.value; if (!to || to === r.category) return;
-      var copy = JSON.parse(JSON.stringify(r)); copy.category = to; copy.updatedAt = new Date().toISOString();
-      e.target.disabled = true;
-      store.save(copy).then(function (saved) {
-        saved.ingredients.forEach(function (i) { var was = copy.ingredients.filter(function (x) { return x.id === i.id; })[0]; i.checked = !!(was && was.checked); });
-        if (!saved.cardImage && copy.cardImage) saved.cardImage = copy.cardImage;
-        putRecipe(saved); persist(); toast('Moved to ' + catBySlug(to).name); render();
-      }, function () { e.target.disabled = false; e.target.value = ''; toast('Couldn\'t move it. Try again.'); });
-    } }, [h('option', { value: '', selected: true, text: 'Move to…' })].concat(CATEGORIES.filter(function (c) { return c.slug !== r.category; }).map(function (c) {
-      return h('option', { value: c.slug, text: c.emoji + ' ' + c.name });
-    })));
+    var mv = h('button', { type: 'button', class: 'qa-btn', onclick: function () { openMoveSheet(r); } },
+      ico('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/>'), h('span', { text: 'Move' }));
     items.push(mv);
     return items.length ? h('div', { class: 'quick-actions' }, items) : null;
   }
