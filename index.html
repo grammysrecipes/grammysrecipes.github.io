@@ -328,6 +328,59 @@ body.is-home main { padding-top: 14px; }
 .share-chev { font-size: 1.8rem; line-height: 1; opacity: .8; position: relative; }
 .sheet-url { text-align: center; color: var(--muted); font-size: .8rem; margin: -6px 0 12px; }
 a.sheet-row { text-decoration: none; }
+
+/* ---------- Headings, reordering, shopping list ---------- */
+.home-wrap { position: relative; }
+.shop-fab { position: absolute; top: 0; right: 0; z-index: 3; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--red-dark); text-decoration: none;
+  background: rgba(255,255,255,.88); -webkit-backdrop-filter: saturate(1.6) blur(10px); backdrop-filter: saturate(1.6) blur(10px);
+  box-shadow: 0 1px 2px rgba(58,46,42,.10), 0 6px 16px rgba(58,46,42,.12); transition: transform .18s cubic-bezier(.2,.8,.2,1); -webkit-tap-highlight-color: transparent; }
+.shop-fab:active { transform: scale(.92); }
+.shop-fab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.shop-badge { position: absolute; top: -3px; right: -3px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--red); color: #fff; font-size: .68rem; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--cream); }
+.drag-handle { flex: none; width: 34px; height: 56px; min-height: 44px; display: grid; place-items: center; padding: 0; background: none; border: 0; border-radius: 10px; color: #A38A81; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.drag-handle svg { width: 26px; height: 26px; fill: currentColor; }
+.drag-handle:active, .is-dragging .drag-handle { cursor: grabbing; color: var(--red); }
+.reorder-row { transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s, background-color .2s; position: relative; }
+.reorder-list.is-sorting .reorder-row:not(.is-dragging) { will-change: transform; }
+.reorder-row.is-dragging { transition: box-shadow .2s; z-index: 5; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(58,46,42,.22); }
+.edit-row.reorder-row { margin-left: -6px; }
+.edit-row.is-heading textarea, .step-edit.is-heading textarea { font-weight: 700; font-style: italic; color: var(--red-dark); background: var(--tint); }
+.step-edit.is-heading { padding-top: 0; }
+.step-edit .step-top .step-label { flex: 1; }
+.add-row { display: flex; gap: 10px; margin-top: 14px; }
+.add-row .btn { flex: 1 1 0; min-width: 0; padding: .5em .4em; font-size: .9rem; white-space: nowrap; }
+.btn-soft { background: var(--tint); border-color: transparent; }
+.step-list li.step-head { display: block; padding: 18px 2px 0; border: 0; background: none; cursor: default; min-height: 0; }
+.step-list li.step-head h3 { font-size: 1.05rem; color: var(--red-dark); font-style: italic; margin: 0; }
+.step-list li.step-head:active { background: none; }
+.step-list li.step-head + li { border-top: 0; }
+.shop-add-row { display: flex; gap: 10px; margin-top: 16px; }
+.shop-input { flex: 1; min-width: 0; min-height: 56px; padding: 0 16px; font: inherit; border-radius: 16px; border: 1px solid rgba(155,61,58,.2); background: #fff; box-shadow: inset 0 1px 2px rgba(58,46,42,.05); }
+.shop-group { margin-top: 16px; padding-top: 10px; padding-bottom: 6px; }
+.shop-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.shop-group-head h2 { font-size: 1.1rem; margin: 6px 0; }
+.shop-remove { background: none; border: 0; font: inherit; font-size: .8rem; font-weight: 700; color: var(--red); padding: 8px 4px; cursor: pointer; }
+.shop-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.shop-empty { text-align: center; margin-top: 22px; padding: 30px 20px; background: #fff; border-radius: 22px; box-shadow: var(--shadow); }
+.shop-empty-icon { font-size: 3rem; }
+.shop-empty h2 { margin: 6px 0; }
+.shop-empty p { color: var(--muted); margin: 0 0 18px; }
+.pick-cat { font-size: 1rem; color: var(--muted); font-family: inherit; text-transform: none; letter-spacing: .02em; margin: 22px 6px 8px; }
+.pick-list { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,46,42,.06); }
+.pick-row { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 16px; border-bottom: 1px solid #F0E4DE; cursor: pointer; }
+.pick-row:last-child { border-bottom: 0; }
+.pick-row:active { background: var(--tint); }
+.pick-row.is-there { opacity: .6; cursor: default; }
+.pick-box { appearance: none; -webkit-appearance: none; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #CDB8B0; background: #fff; display: grid; place-items: center; margin: 0; transition: background-color .15s, border-color .15s, transform .15s; }
+.pick-box::after { content: ""; width: 7px; height: 13px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -1px) scale(0); transition: transform .15s; }
+.pick-box:checked { background: var(--red); border-color: var(--red); }
+.pick-box:checked::after { transform: rotate(45deg) translate(-1px, -1px) scale(1); }
+.pick-box:disabled { background: #E9DDD8; border-color: #E9DDD8; }
+.pick-name { flex: 1; font-weight: 600; font-size: .9rem; display: flex; flex-direction: column; min-width: 0; }
+.pick-bar { position: fixed; left: 0; right: 0; bottom: var(--nav-h); z-index: 35; padding: 10px 16px; max-width: 900px; margin: 0 auto; background: linear-gradient(to top, var(--cream) 60%, rgba(251,247,242,0)); }
+.pick-go { width: 100%; }
+.pick-go[disabled] { opacity: .45; }
+main:has(.pick-bar) { padding-bottom: calc(var(--nav-h) + 96px); }
 a, button, label, input, select, textarea, summary { touch-action: manipulation; }
 main.enter { animation: screen-in .2s ease-out; }
 @keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
@@ -1046,11 +1099,11 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
         dishImage: safeImg(r.dishImage), cardImage: safeImg(r.cardImage),
         ingredients: ings.map(function (i) {
           if (typeof i === 'string') return { id: uid('i'), text: i, checked: false };
-          return i && typeof i === 'object' ? { id: str(i.id) || uid('i'), text: str(i.text), checked: !!i.checked } : null;
+          return i && typeof i === 'object' ? { id: str(i.id) || uid('i'), text: str(i.text), checked: !!i.checked, heading: i.heading === true } : null;
         }).filter(function (i) { return i && i.text; }),
         steps: steps.map(function (st) {
           if (typeof st === 'string') return { id: uid('s'), text: st };
-          return st && typeof st === 'object' ? { id: str(st.id) || uid('s'), text: str(st.text) } : null;
+          return st && typeof st === 'object' ? { id: str(st.id) || uid('s'), text: str(st.text), heading: st.heading === true } : null;
         }).filter(function (st) { return st && st.text; }),
         updatedAt: str(r.updatedAt),
         deletedAt: str(r.deletedAt)
@@ -1235,8 +1288,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     return {
       id: r.id, category: r.category, name: r.name, servings: r.servings || '', time: r.time || '', note: r.note || '', source: r.source || '',
       dish_image: r.dishImage || '',
-      ingredients: r.ingredients.map(function (i) { return { id: i.id, text: i.text }; }),
-      steps: r.steps.map(function (s) { return { id: s.id, text: s.text }; })
+      ingredients: r.ingredients.map(function (i) { return i.heading ? { id: i.id, text: i.text, heading: true } : { id: i.id, text: i.text }; }),
+      steps: r.steps.map(function (s) { return s.heading ? { id: s.id, text: s.text, heading: true } : { id: s.id, text: s.text }; })
     };
   }
   function fromRow(row) {
@@ -1325,6 +1378,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
   function uid(prefix) { return (prefix || 'r') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function oneLine(v) { return String(v || '').replace(/\s*[\r\n]+\s*/g, ' ').trim(); }
   // An ingredient line like "For the crust:" is a little sub-heading, not something to check off.
+  function isHead(x, kind) { return !!x && (x.heading === true || (kind === 'ing' && isSubhead(x.text))); }
+  function headText(t) { return String(t || '').replace(/\s*:\s*$/, ''); }
   function isSubhead(t) { t = String(t || '').trim(); return t.length > 1 && t.length <= 60 && /:$/.test(t); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function safeImg(src) {
@@ -1462,6 +1517,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       return { name: 'recipe', id: parts[1], key: 'r:' + parts[1] };
     }
     if (parts[0] === 'new') return { name: 'new', cat: '', key: 'new:' };
+    if (parts[0] === 'shop') return parts[1] === 'add' ? { name: 'shopadd', key: 'shopadd' } : { name: 'shop', key: 'shop' };
     if (parts[0] === 'search') return { name: 'search', key: 'search' };
     if (parts[0] === 'deleted') return { name: 'deleted', key: 'deleted' };
     return { name: 'home', key: 'home' };
@@ -1490,6 +1546,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     else if (route.name === 'category') view = viewCategory(route.cat);
     else if (route.name === 'recipe') view = viewRecipe(route.id);
     else if (route.name === 'edit' || route.name === 'new') view = viewEdit(route);
+    else if (route.name === 'shop') view = viewShop();
+    else if (route.name === 'shopadd') view = viewShopAdd();
     else if (route.name === 'search') view = viewSearch();
     else if (route.name === 'deleted') view = viewDeleted();
     else view = viewHome();
@@ -1513,7 +1571,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     }
     lastScreenKey = route.key;
     lastRenderedHash = location.hash;
-    var titleBits = { category: (catBySlug(route.cat) || {}).name, search: 'Search', 'new': 'New Recipe', deleted: 'Recently deleted' };
+    var titleBits = { category: (catBySlug(route.cat) || {}).name, search: 'Search', shop: 'Shopping List', shopadd: 'Choose recipes', 'new': 'New Recipe', deleted: 'Recently deleted' };
     var r = route.id ? findRecipe(route.id) : null;
     document.title = (r ? r.name + ' \u00B7 ' : titleBits[route.name] ? titleBits[route.name] + ' \u00B7 ' : '') + 'Grammy\'s Recipes';
   }
@@ -1536,7 +1594,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     var pic = h('picture', null,
       h('source', { srcset: 'assets/grammy-hero.webp', type: 'image/webp' }),
       h('img', { class: 'hero-portrait', src: 'assets/grammy-hero.png', alt: 'Grammy, smiling in her apron with a spatula', width: '240', height: '240', decoding: 'async' }));
-    return h('div', null,
+    return h('div', { class: 'home-wrap' },
+      shopButton(),
       h('div', { class: 'home-hero' }, pic, h('div', { class: 'hero-ribbon', 'aria-hidden': 'true' }, heart, h('span', { text: 'Grammy\'s Recipes' }))),
       h('h1', { class: 'visually-hidden', text: 'Grammy\'s Recipes' }),
       h('h2', { class: 'visually-hidden', text: 'Recipe categories' }),
@@ -1616,16 +1675,16 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     var dish = safeImg(r.dishImage);
 
     // Ingredients
-    var anyChecked = r.ingredients.some(function (i) { return i.checked && !isSubhead(i.text); });
+    var anyChecked = r.ingredients.some(function (i) { return i.checked && !isHead(i, 'ing'); });
     var ingList = r.ingredients.length
       ? h('ul', { class: 'ing-list' }, r.ingredients.map(function (ing) {
-          if (isSubhead(ing.text)) return h('li', { class: 'ing-sub' }, h('h3', { text: ing.text.replace(/\s*:\s*$/, '') }));
+          if (isHead(ing, 'ing')) return h('li', { class: 'ing-sub' }, h('h3', { text: headText(ing.text) }));
           return h('li', null, h('label', { class: 'ing-row' },
             h('input', { type: 'checkbox', checked: !!ing.checked, onchange: function (e) {
               ing.checked = e.target.checked;
               persist();
               var clr = document.getElementById('clear-checks');
-              if (clr) clr.hidden = !r.ingredients.some(function (i) { return i.checked && !isSubhead(i.text); });
+              if (clr) clr.hidden = !r.ingredients.some(function (i) { return i.checked && !isHead(i, 'ing'); });
             } }),
             h('span', { text: scaleText(ing.text) })
           ));
@@ -1634,6 +1693,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
 
     var steps = r.steps.length
       ? h('ol', { class: 'step-list' }, r.steps.map(function (s, i) {
+          if (s.heading) return h('li', { class: 'step-head' }, h('h3', { text: headText(s.text) }));
+          var num = r.steps.slice(0, i).filter(function (x) { return !x.heading; }).length + 1;
           var done = !!(stepsDone[r.id] && stepsDone[r.id][s.id || i]);
           function flip(li) {
             stepsDone[r.id] = stepsDone[r.id] || {};
@@ -1644,11 +1705,11 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
           return h('li', { class: done ? 'done' : null, tabindex: '0', role: 'checkbox', 'aria-checked': String(done),
               onclick: function (e) { flip(e.currentTarget); },
               onkeydown: function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(e.currentTarget); } } },
-            h('span', { class: 'step-num', 'aria-hidden': 'true', text: String(i + 1) }),
-            h('span', { class: 'step-text' }, h('span', { class: 'visually-hidden', text: 'Step ' + (i + 1) + ': ' }), s.text));
+            h('span', { class: 'step-num', 'aria-hidden': 'true', text: String(num) }),
+            h('span', { class: 'step-text' }, h('span', { class: 'visually-hidden', text: 'Step ' + num + ': ' }), s.text));
         }))
       : h('p', { class: 'empty-line', text: 'No steps yet. Tap Edit to add some.' });
-    var stepHint = r.steps.length ? h('p', { class: 'step-hint', text: 'Tap a step when you’ve done it.' }) : null;
+    var stepHint = r.steps.some(function (x) { return !x.heading; }) ? h('p', { class: 'step-hint', text: 'Tap a step when you’ve done it.' }) : null;
 
     var chips = [];
     if (r.servings) chips.push(h('span', { class: 'chip', id: 'serves-chip' }, 'Serves ' + scaleServingsText(r.servings)));
@@ -1702,9 +1763,9 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     if (r.servings) out.push('Serves ' + r.servings);
     if (r.time) out.push('Time: ' + r.time);
     out.push('', 'Ingredients');
-    r.ingredients.forEach(function (i) { out.push(isSubhead(i.text) ? '\n' + i.text : '• ' + i.text); });
+    r.ingredients.forEach(function (i) { out.push(isHead(i, 'ing') ? '\n' + headText(i.text) : '• ' + i.text); });
     out.push('', 'Instructions');
-    r.steps.forEach(function (st, n) { out.push((n + 1) + '. ' + st.text); });
+    var sn = 0; r.steps.forEach(function (st) { if (st.heading) out.push('\n' + headText(st.text)); else out.push((++sn) + '. ' + st.text); });
     out.push('', 'From Grammy’s Recipes');
     return out.join('\n');
   }
@@ -1757,6 +1818,9 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
   }
   function quickActions(r) {
     var items = [];
+    items.push(h('button', { type: 'button', class: 'qa-btn', id: 'add-to-list', onclick: function () {
+      var n = shopAddRecipes([r.id], true); toast(n ? 'Added to your shopping list' : 'Already on your shopping list');
+    } }, ico(CART), h('span', { text: 'Shopping list' })));
     if (navigator.share || (navigator.clipboard && navigator.clipboard.writeText)) {
       items.push(h('button', { type: 'button', class: 'qa-btn', onclick: function () { shareRecipe(r); } },
         ico('<path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'), 'Share'));
@@ -2060,6 +2124,199 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       h('span', { class: 'share-text' }, h('span', { class: 'share-title', text: 'Share the book' }), h('span', { class: 'share-sub', text: 'Send it to family and friends' })),
       h('span', { class: 'share-chev', 'aria-hidden': 'true', text: '\u203A' }));
   }
+  // ---------------- Drag to reorder ----------------
+  var GRIP = '<circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/>';
+  function dragHandle(arr, i, id) {
+    var btn = h('button', { type: 'button', class: 'drag-handle', id: 'drag-' + id, 'aria-label': 'Reorder. Drag, or use the up and down arrow keys.' }, ico(GRIP));
+    btn.addEventListener('keydown', function (e) {
+      var to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : -1;
+      if (to < 0 || to >= arr.length) return;
+      e.preventDefault();
+      arr.splice(to, 0, arr.splice(i, 1)[0]);
+      rerenderEdit('drag-' + id);
+    });
+    btn.addEventListener('pointerdown', function (e) { startDrag(e, btn, arr, i, id); });
+    return btn;
+  }
+  function startDrag(e, handle, arr, i, id) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var row = handle.closest('.reorder-row'); if (!row) return;
+    var list = row.parentNode;
+    var rows = [].slice.call(list.children).filter(function (c) { return c.classList.contains('reorder-row'); });
+    e.preventDefault();
+    try { handle.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
+    var sy = e.clientY, ss = window.scrollY, lastY = sy, target = i, raf = 0, moved = false;
+    var rects = rows.map(function (r) { var b = r.getBoundingClientRect(); return { top: b.top + window.scrollY, h: b.height }; });
+    var gap = rects.length > 1 ? Math.max(0, rects[1].top - (rects[0].top + rects[0].h)) : 0;
+    var mine = rects[i], step = mine.h + gap;
+    row.classList.add('is-dragging'); list.classList.add('is-sorting');
+    function update() {
+      var dy = (lastY - sy) + (window.scrollY - ss);
+      if (Math.abs(dy) > 3) moved = true;
+      row.style.transform = 'translateY(' + dy + 'px) scale(1.015)';
+      var center = mine.top + mine.h / 2 + dy, t = 0;
+      for (var k = 0; k < rects.length; k++) if (k !== i && rects[k].top + rects[k].h / 2 < center) t++;
+      target = t;
+      rows.forEach(function (r, k) {
+        if (k === i) return;
+        var shift = (i < target && k > i && k <= target) ? -step : (i > target && k >= target && k < i) ? step : 0;
+        r.style.transform = shift ? 'translateY(' + shift + 'px)' : '';
+      });
+    }
+    function tick() {
+      if (lastY < 90) window.scrollBy(0, -14); else if (lastY > window.innerHeight - 150) window.scrollBy(0, 14);
+      update(); raf = requestAnimationFrame(tick);
+    }
+    function onMove(ev) { lastY = ev.clientY; }
+    function finish(commit) {
+      cancelAnimationFrame(raf);
+      handle.removeEventListener('pointermove', onMove); handle.removeEventListener('pointerup', onUp); handle.removeEventListener('pointercancel', onCancel);
+      try { handle.releasePointerCapture(e.pointerId); } catch (err) { /* fine */ }
+      if (commit && moved && target !== i) { arr.splice(target, 0, arr.splice(i, 1)[0]); rerenderEdit('drag-' + id); return; }
+      row.classList.remove('is-dragging'); list.classList.remove('is-sorting');
+      rows.forEach(function (r) { r.style.transform = ''; });
+    }
+    function onUp() { finish(true); }
+    function onCancel() { finish(false); }
+    handle.addEventListener('pointermove', onMove); handle.addEventListener('pointerup', onUp); handle.addEventListener('pointercancel', onCancel);
+    raf = requestAnimationFrame(tick);
+  }
+
+  // ---------------- Shopping list (saved on this device only) ----------------
+  var SHOP_KEY = 'grb-shop-v1';
+  function shopLoad() { var v = lsGet(SHOP_KEY); return v && Array.isArray(v.items) ? v : { items: [] }; }
+  function shopSave(v) { lsSet(SHOP_KEY, v); }
+  function shopCount() { return shopLoad().items.filter(function (x) { return !x.done; }).length; }
+  // Returns how many recipes were newly added (recipes already on the list are left alone).
+  function shopAddRecipes(ids, scaled) {
+    var v = shopLoad(), added = 0;
+    ids.forEach(function (id) {
+      var r = findRecipe(id);
+      if (!r || v.items.some(function (x) { return x.rid === id; })) return;
+      var f = scaled ? currentScale() : SCALES[0];
+      var label = f.f === 1 ? r.name : r.name + ' (' + f.label + ')';
+      var n = 0;
+      r.ingredients.forEach(function (ing) {
+        if (isHead(ing, 'ing') || !oneLine(ing.text)) return;
+        v.items.push({ id: uid('sh'), text: scaled ? scaleText(ing.text) : ing.text, done: false, rid: id, rname: label }); n++;
+      });
+      if (n) added++;
+    });
+    shopSave(v);
+    return added;
+  }
+  function shopGroups(v) {
+    var order = [], by = {};
+    v.items.forEach(function (x) { var k = x.rid || ''; if (!by[k]) { by[k] = { rid: k, name: x.rname || 'Other items', items: [] }; order.push(k); } by[k].items.push(x); });
+    return order.map(function (k) { return by[k]; });
+  }
+  function shopAsText(v) {
+    var out = ['Shopping list'];
+    shopGroups(v).forEach(function (g) {
+      var open = g.items.filter(function (x) { return !x.done; });
+      if (!open.length) return;
+      out.push('', g.name); open.forEach(function (x) { out.push('\u2610 ' + x.text); });
+    });
+    out.push('', 'From Grammy\u2019s Recipes');
+    return out.join('\n');
+  }
+  var CART = '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6"/>';
+  function shopButton() {
+    var n = shopCount();
+    return h('a', { class: 'shop-fab', id: 'shop-fab', href: '#/shop', 'aria-label': n ? 'Shopping list, ' + n + (n === 1 ? ' item' : ' items') : 'Shopping list' },
+      ico(CART), n ? h('span', { class: 'shop-badge', id: 'shop-badge', text: n > 99 ? '99+' : String(n) }) : null);
+  }
+  function viewShop() {
+    var v = shopLoad(), groups = shopGroups(v);
+    var open = v.items.filter(function (x) { return !x.done; }).length, doneN = v.items.length - open;
+    function change(fn) { var cur = shopLoad(); fn(cur); shopSave(cur); render({ keepScroll: true }); }
+    var input = h('input', { type: 'text', id: 'shop-new', class: 'shop-input', placeholder: 'Add an item', enterkeyhint: 'done', autocomplete: 'off', 'aria-label': 'Add an item' });
+    function addOwn() {
+      var t = oneLine(input.value); if (!t) return;
+      change(function (cur) { cur.items.push({ id: uid('sh'), text: t.slice(0, 120), done: false, rid: '', rname: 'Other items' }); });
+      var again = document.getElementById('shop-new'); if (again) again.focus();
+    }
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addOwn(); } });
+    var head = h('div', null,
+      backLink('#/', 'Home'),
+      h('h1', { text: 'Shopping List' }),
+      h('p', { class: 'subtle', text: v.items.length ? (open ? open + (open === 1 ? ' thing' : ' things') + ' to get' : 'All done. Nice work!') : 'Saved on this device only.' }));
+    if (!v.items.length) {
+      return h('div', null, head,
+        h('div', { class: 'shop-empty' },
+          h('div', { class: 'shop-empty-icon', 'aria-hidden': 'true', text: '\uD83D\uDED2' }),
+          h('h2', { text: 'Your list is empty' }),
+          h('p', { text: 'Pick a few recipes and every ingredient lands here, ready for the store.' }),
+          h('a', { class: 'btn btn-primary', id: 'shop-choose', href: '#/shop/add', text: 'Choose recipes' })),
+        h('div', { class: 'shop-add-row' }, input, h('button', { type: 'button', class: 'btn', text: 'Add', onclick: addOwn })));
+    }
+    var armed = false;
+    var clearAll = h('button', { type: 'button', class: 'btn btn-quiet', id: 'shop-clear-all', text: 'Clear whole list', onclick: function (e) {
+      if (!armed) { armed = true; e.currentTarget.textContent = 'Tap again to clear everything'; setTimeout(function () { armed = false; e.currentTarget.textContent = 'Clear whole list'; }, 3500); return; }
+      change(function (cur) { cur.items = []; });
+    } });
+    return h('div', null, head,
+      h('div', { class: 'shop-add-row' }, input, h('button', { type: 'button', class: 'btn', text: 'Add', onclick: addOwn })),
+      groups.map(function (g) {
+        return h('section', { class: 'card shop-group', 'aria-label': g.name },
+          h('div', { class: 'shop-group-head' },
+            h('h2', { text: g.name }),
+            h('button', { type: 'button', class: 'shop-remove', 'aria-label': 'Remove ' + g.name + ' from the list', text: 'Remove', onclick: function () { change(function (cur) { cur.items = cur.items.filter(function (x) { return (x.rid || '') !== g.rid; }); }); } })),
+          h('ul', { class: 'ing-list' }, g.items.map(function (x) {
+            return h('li', null, h('label', { class: 'ing-row' },
+              h('input', { type: 'checkbox', checked: !!x.done, onchange: function (e) {
+                var on = e.target.checked;
+                var cur = shopLoad(); cur.items.forEach(function (y) { if (y.id === x.id) y.done = on; }); shopSave(cur);
+                setTimeout(function () { render({ keepScroll: true }); }, 220);
+              } }),
+              h('span', { text: x.text })));
+          })));
+      }),
+      h('div', { class: 'shop-actions' },
+        h('a', { class: 'btn btn-primary', id: 'shop-add-more', href: '#/shop/add', text: '+ Add recipes' }),
+        h('button', { type: 'button', class: 'btn', id: 'shop-share', text: 'Share list', onclick: function () {
+          var text = shopAsText(shopLoad());
+          if (navigator.share) navigator.share({ title: 'Shopping list', text: text }).catch(function () { /* cancelled */ });
+          else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('List copied'); }, function () { toast('Couldn\u2019t copy'); });
+        } }),
+        doneN ? h('button', { type: 'button', class: 'btn', id: 'shop-clear-done', text: 'Remove checked (' + doneN + ')', onclick: function () { change(function (cur) { cur.items = cur.items.filter(function (x) { return !x.done; }); }); } }) : null,
+        clearAll));
+  }
+  function viewShopAdd() {
+    var on = {}; shopLoad().items.forEach(function (x) { if (x.rid) on[x.rid] = true; });
+    var picked = {};
+    var bar = h('button', { type: 'button', class: 'btn btn-primary pick-go', id: 'pick-go', disabled: true, text: 'Choose recipes' });
+    function sync() {
+      var n = Object.keys(picked).length;
+      bar.disabled = !n; bar.textContent = n ? 'Add ' + n + (n === 1 ? ' recipe' : ' recipes') + ' to list' : 'Choose recipes';
+    }
+    bar.addEventListener('click', function () {
+      var ids = Object.keys(picked); if (!ids.length) return;
+      var n = shopAddRecipes(ids, false);
+      toast(n ? 'Added to your shopping list' : 'Already on your list');
+      go('#/shop');
+    });
+    var sections = CATEGORIES.map(function (c) {
+      var rs = recipesIn(c.slug).slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+      if (!rs.length) return null;
+      return h('section', { class: 'pick-section' },
+        h('h2', { class: 'pick-cat', text: c.emoji + ' ' + c.name }),
+        h('div', { class: 'pick-list' }, rs.map(function (r) {
+          var there = !!on[r.id];
+          var cb = h('input', { type: 'checkbox', class: 'pick-box', disabled: there, onchange: function (e) { if (e.target.checked) picked[r.id] = true; else delete picked[r.id]; sync(); } });
+          return h('label', { class: 'pick-row' + (there ? ' is-there' : '') }, cb,
+            h('span', { class: 'pick-name' }, r.name, r.source ? h('span', { class: 'tile-cat', text: 'From ' + r.source }) : null),
+            there ? h('span', { class: 'sheet-here', text: 'On your list' }) : null);
+        })));
+    });
+    return h('div', null,
+      backLink('#/shop', 'Shopping List'),
+      h('h1', { text: 'Choose recipes' }),
+      h('p', { class: 'subtle', text: 'Tick the ones you\u2019re cooking. We\u2019ll gather the ingredients.' }),
+      sections.some(Boolean) ? sections : h('p', { class: 'empty-line', text: 'No recipes yet.' }),
+      h('div', { class: 'pick-bar' }, bar));
+  }
+
   function homeFoot() {
     if (needsPin()) return null;
     return h('div', { class: 'home-foot' },
@@ -2280,14 +2537,16 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       );
     }
 
-    // Ingredients editor
+    // Ingredients editor (drag the grip to reorder; headings like "Sauce" split a long list)
     var ingRows = d.ingredients.map(function (ing, i) {
-      return h('div', { class: 'edit-row' },
-        h('label', { class: 'visually-hidden', for: 'ing-' + ing.id, text: 'Ingredient ' + (i + 1) }),
-        h('textarea', { id: 'ing-' + ing.id, class: 'autogrow ing-text', rows: '1', value: ing.text, placeholder: 'e.g. 2 cups flour',
+      var head = isHead(ing, 'ing');
+      return h('div', { class: 'edit-row reorder-row' + (head ? ' is-heading' : '') },
+        dragHandle(d.ingredients, i, ing.id),
+        h('label', { class: 'visually-hidden', for: 'ing-' + ing.id, text: (head ? 'Heading ' : 'Ingredient ') + (i + 1) }),
+        h('textarea', { id: 'ing-' + ing.id, class: 'autogrow ing-text', rows: '1', value: ing.text, placeholder: head ? 'Section name, like Sauce' : 'e.g. 2 cups flour',
           oninput: function (e) { ing.text = e.target.value; autosize(e.target); },
-          onkeydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); var b = document.getElementById('add-ing'); if (b) b.click(); } } }),
-        h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Remove ingredient ' + (i + 1), text: '✕', onclick: function () {
+          onkeydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); var b = document.getElementById(head ? 'add-ing-head' : 'add-ing'); if (b) b.click(); } } }),
+        h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Remove ' + (head ? 'heading ' : 'ingredient ') + (i + 1), text: '✕', onclick: function () {
           d.ingredients.splice(i, 1);
           var next = d.ingredients[i] || d.ingredients[i - 1];
           rerenderEdit(next ? 'ing-' + next.id : 'add-ing');
@@ -2296,27 +2555,21 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     });
 
     var stepRows = d.steps.map(function (s, i) {
-      var n = i + 1;
-      return h('div', { class: 'step-edit' },
+      var head = !!s.heading;
+      var n = d.steps.slice(0, i).filter(function (x) { return !x.heading; }).length + 1;
+      return h('div', { class: 'step-edit reorder-row' + (head ? ' is-heading' : '') },
         h('div', { class: 'step-top' },
-          h('label', { class: 'step-label', for: 'step-' + s.id, text: 'Step ' + n }),
+          dragHandle(d.steps, i, s.id),
+          h('label', { class: 'step-label', for: 'step-' + s.id, text: head ? 'Heading' : 'Step ' + n }),
           h('div', { class: 'icon-btns' },
-            h('button', { type: 'button', class: 'icon-btn', id: 'up-' + s.id, 'aria-label': 'Move step ' + n + ' up', text: '↑', disabled: i === 0, onclick: function () {
-              d.steps.splice(i - 1, 0, d.steps.splice(i, 1)[0]);
-              rerenderEdit(i - 1 === 0 ? 'down-' + s.id : 'up-' + s.id);
-            } }),
-            h('button', { type: 'button', class: 'icon-btn', id: 'down-' + s.id, 'aria-label': 'Move step ' + n + ' down', text: '↓', disabled: i === d.steps.length - 1, onclick: function () {
-              d.steps.splice(i + 1, 0, d.steps.splice(i, 1)[0]);
-              rerenderEdit(i + 1 === d.steps.length - 1 ? 'up-' + s.id : 'down-' + s.id);
-            } }),
-            h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Remove step ' + n, text: '✕', onclick: function () {
+            h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Remove ' + (head ? 'heading' : 'step ' + n), text: '✕', onclick: function () {
               d.steps.splice(i, 1);
               var next = d.steps[i] || d.steps[i - 1];
               rerenderEdit(next ? 'step-' + next.id : 'add-step');
             } })
           )
         ),
-        h('textarea', { id: 'step-' + s.id, class: 'autogrow', value: s.text, oninput: function (e) { s.text = e.target.value; autosize(e.target); } })
+        h('textarea', { id: 'step-' + s.id, class: 'autogrow', value: s.text, placeholder: head ? 'Section name, like Sauce' : '', oninput: function (e) { s.text = e.target.value; autosize(e.target); } })
       );
     });
 
@@ -2362,8 +2615,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
         id: d.id, category: d.category,
         name: oneLine(d.name), servings: oneLine(d.servings), time: oneLine(d.time), note: oneLine(d.note), source: oneLine(d.source).slice(0, 80),
         dishImage: safeImg(d.dishImage), cardImage: safeImg(d.cardImage),
-        ingredients: d.ingredients.filter(function (i) { return oneLine(i.text); }).map(function (i) { return { id: i.id, text: oneLine(i.text), checked: !!i.checked }; }),
-        steps: d.steps.filter(function (s) { return s.text.trim(); }).map(function (s) { return { id: s.id, text: s.text.trim() }; }),
+        ingredients: d.ingredients.filter(function (i) { return oneLine(i.text); }).map(function (i) { return { id: i.id, text: oneLine(i.text), checked: !!i.checked, heading: !!i.heading }; }),
+        steps: d.steps.filter(function (s) { return s.text.trim(); }).map(function (s) { return { id: s.id, text: s.text.trim(), heading: !!s.heading }; }),
         updatedAt: new Date().toISOString(), deletedAt: ''
       };
       var myKey = draftKey;
@@ -2416,8 +2669,8 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
         var added = items.map(make);
         return mode === 'append' ? kept.concat(added) : added;
       }
-      d.ingredients = merge(d.ingredients, p.ingredients, function (t) { return { id: uid('i'), text: t, checked: false }; });
-      d.steps = merge(d.steps, p.steps, function (t) { return { id: uid('s'), text: t }; });
+      d.ingredients = merge(d.ingredients, p.ingredients, function (t) { var hd = isSubhead(t); return { id: uid('i'), text: hd ? headText(t) : t, checked: false, heading: hd }; });
+      d.steps = merge(d.steps, p.steps, function (t) { var hd = isSubhead(t) && t.split(/\s+/).length <= 5; return { id: uid('s'), text: hd ? headText(t) : t, heading: hd }; });
       ui.pasteOpen = false; ui.pasteText = ''; ui.pasteMsg = ''; ui.pasteConfirm = null; ui.nameError = false;
       ui.cardState = null; ui.cardPhoto = null; ui.cardPhotos = null; ui.cardConfirm = null; ui.cardError = '';
       rerenderEdit('f-name');
@@ -2716,21 +2969,33 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
         ),
         h('section', { class: 'card', 'aria-labelledby': 'ing-edit-h' },
           h('h2', { id: 'ing-edit-h', text: 'Ingredients' }),
-          ingRows,
-          h('button', { type: 'button', class: 'btn', id: 'add-ing', style: 'margin-top:14px', text: '+ Add ingredient', onclick: function () {
-            var ni = { id: uid('i'), text: '', checked: false };
-            d.ingredients.push(ni);
-            rerenderEdit('ing-' + ni.id);
-          } })
+          h('div', { class: 'reorder-list' }, ingRows),
+          h('div', { class: 'add-row' },
+            h('button', { type: 'button', class: 'btn', id: 'add-ing', text: '+ Ingredient', onclick: function () {
+              var ni = { id: uid('i'), text: '', checked: false };
+              d.ingredients.push(ni);
+              rerenderEdit('ing-' + ni.id);
+            } }),
+            h('button', { type: 'button', class: 'btn btn-soft', id: 'add-ing-head', text: '+ Heading', onclick: function () {
+              var ni = { id: uid('i'), text: '', checked: false, heading: true };
+              d.ingredients.push(ni);
+              rerenderEdit('ing-' + ni.id);
+            } }))
         ),
         h('section', { class: 'card', 'aria-labelledby': 'steps-edit-h' },
           h('h2', { id: 'steps-edit-h', text: 'Instructions' }),
-          stepRows,
-          h('button', { type: 'button', class: 'btn', id: 'add-step', style: 'margin-top:14px', text: '+ Add step', onclick: function () {
-            var ns = { id: uid('s'), text: '' };
-            d.steps.push(ns);
-            rerenderEdit('step-' + ns.id);
-          } })
+          h('div', { class: 'reorder-list' }, stepRows),
+          h('div', { class: 'add-row' },
+            h('button', { type: 'button', class: 'btn', id: 'add-step', text: '+ Step', onclick: function () {
+              var ns = { id: uid('s'), text: '' };
+              d.steps.push(ns);
+              rerenderEdit('step-' + ns.id);
+            } }),
+            h('button', { type: 'button', class: 'btn btn-soft', id: 'add-step-head', text: '+ Heading', onclick: function () {
+              var ns = { id: uid('s'), text: '', heading: true };
+              d.steps.push(ns);
+              rerenderEdit('step-' + ns.id);
+            } }))
         ),
         dangerZone,
         ui.saveError ? h('p', { class: 'save-error', id: 'save-error', role: 'alert', tabindex: '-1', text: ui.saveError }) : null,
