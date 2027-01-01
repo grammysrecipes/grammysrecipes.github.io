@@ -314,6 +314,20 @@ body.is-home main { padding-top: 14px; }
 .sheet-cancel { display: block; width: 100%; margin-top: 10px; min-height: 54px; border-radius: 16px; border: 0; background: #fff; font: inherit; font-size: .9rem; font-weight: 700; color: var(--red); cursor: pointer; box-shadow: 0 1px 2px rgba(58,46,42,.06); }
 .sheet-cancel:active { background: var(--tint); }
 @media (prefers-reduced-motion: reduce) { .sheet, .sheet-back { transition: none; } }
+
+.share-card { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 18px; padding: 16px 18px; border: 0; border-radius: 22px; cursor: pointer; text-align: left; font: inherit; color: #fff;
+  background: linear-gradient(135deg, #B0504C 0%, #9B3D3A 55%, #843230 100%); box-shadow: 0 2px 4px rgba(155,61,58,.22), 0 10px 24px rgba(155,61,58,.22); position: relative; overflow: hidden;
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s; -webkit-tap-highlight-color: transparent; }
+.share-card::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(90deg, rgba(255,255,255,.07) 50%, transparent 50%), linear-gradient(rgba(255,255,255,.07) 50%, transparent 50%); background-size: 22px 22px; pointer-events: none; }
+.share-card:active { transform: scale(.975); box-shadow: 0 1px 3px rgba(155,61,58,.3); }
+.share-icon { flex: none; width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; position: relative; }
+.share-icon svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.share-text { flex: 1; display: flex; flex-direction: column; gap: 2px; position: relative; min-width: 0; }
+.share-title { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+.share-sub { font-size: .75rem; opacity: .88; line-height: 1.3; }
+.share-chev { font-size: 1.8rem; line-height: 1; opacity: .8; position: relative; }
+.sheet-url { text-align: center; color: var(--muted); font-size: .8rem; margin: -6px 0 12px; }
+a.sheet-row { text-decoration: none; }
 a, button, label, input, select, textarea, summary { touch-action: manipulation; }
 main.enter { animation: screen-in .2s ease-out; }
 @keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
@@ -1527,6 +1541,7 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
       h('h1', { class: 'visually-hidden', text: 'Grammy\'s Recipes' }),
       h('h2', { class: 'visually-hidden', text: 'Recipe categories' }),
       categoryGrid(),
+      shareCard(),
       homeFoot()
     );
   }
@@ -2002,6 +2017,48 @@ select.cat-select[aria-invalid="true"] { border-color: #8A2420; }
     openPinSheet(function () { render(); }, function () {
       if (cameFromApp()) history.back(); else replaceRoute('#/');
     });
+  }
+  function siteUrl() { return /^https:/.test(location.protocol) ? location.origin + '/' : 'https://grammysrecipes.github.io/'; }
+  var SHARE_TEXT = 'Take a look at Grammy\u2019s Recipes \u2014 all of her family favorites in one place:';
+  function shareSite() {
+    if (navigator.share) { navigator.share({ title: 'Grammy\u2019s Recipes', text: SHARE_TEXT, url: siteUrl() }).catch(function () { /* cancelled */ }); return; }
+    openShareSheet();
+  }
+  function copyLink() {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(siteUrl());
+    return Promise.reject(new Error('no clipboard'));
+  }
+  function openShareSheet() {
+    var prev = document.activeElement;
+    var back = h('div', { class: 'sheet-back' });
+    var sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Share Grammy\u2019s Recipes' });
+    function close() {
+      back.classList.remove('show'); sheet.classList.remove('show'); document.removeEventListener('keydown', onKey);
+      setTimeout(function () { back.remove(); sheet.remove(); if (prev && prev.focus) try { prev.focus(); } catch (e) {} }, 220);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    var body = encodeURIComponent(SHARE_TEXT + ' ' + siteUrl());
+    function row(icon, label, onclick, href) {
+      return h(href ? 'a' : 'button', { type: href ? null : 'button', href: href || null, class: 'sheet-row', onclick: function () { if (onclick) onclick(); else close(); } },
+        h('span', { class: 'sheet-emoji', 'aria-hidden': 'true', text: icon }), h('span', { class: 'sheet-name', text: label }));
+    }
+    back.addEventListener('click', close);
+    sheet.appendChild(h('div', { class: 'sheet-grip', 'aria-hidden': 'true' }));
+    sheet.appendChild(h('h2', { class: 'sheet-title', text: 'Share Grammy\u2019s Recipes' }));
+    sheet.appendChild(h('p', { class: 'sheet-url', text: siteUrl().replace(/^https:\/\//, '').replace(/\/$/, '') }));
+    sheet.appendChild(h('div', { class: 'sheet-list' },
+      row('\uD83D\uDD17', 'Copy link', function () { copyLink().then(function () { close(); toast('Link copied'); }, function () { close(); toast('Couldn\u2019t copy the link'); }); }),
+      row('\uD83D\uDCAC', 'Send in a text', null, 'sms:?&body=' + body),
+      row('\u2709\uFE0F', 'Send in an email', null, 'mailto:?subject=' + encodeURIComponent('Grammy\u2019s Recipes') + '&body=' + body)));
+    sheet.appendChild(h('button', { type: 'button', class: 'sheet-cancel', onclick: close, text: 'Cancel' }));
+    document.body.appendChild(back); document.body.appendChild(sheet); document.addEventListener('keydown', onKey);
+    requestAnimationFrame(function () { back.classList.add('show'); sheet.classList.add('show'); var f = sheet.querySelector('.sheet-row'); if (f) f.focus(); });
+  }
+  function shareCard() {
+    return h('button', { type: 'button', class: 'share-card', id: 'share-site', onclick: shareSite },
+      h('span', { class: 'share-icon', 'aria-hidden': 'true' }, ico('<path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>')),
+      h('span', { class: 'share-text' }, h('span', { class: 'share-title', text: 'Share the book' }), h('span', { class: 'share-sub', text: 'Send it to family and friends' })),
+      h('span', { class: 'share-chev', 'aria-hidden': 'true', text: '\u203A' }));
   }
   function homeFoot() {
     if (needsPin()) return null;
